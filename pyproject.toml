@@ -1,0 +1,11 @@
+[project]
+name = "sdh-disease-states"
+version = "0.1.0"
+description = "Healthy vs. diseased spinal dorsal horn models (Medlock et al. 2022): mechanical force -> pNK1 output under four pain states"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "neuron==9.0.2",
+    "netpyne==1.1.1",
+    "matplotlib",
+    "numpy",
+]

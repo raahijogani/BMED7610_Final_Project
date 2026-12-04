@@ -1,0 +1,213 @@
+{
+  "condition": "baseline",
+  "condition_label": "Baseline (healthy)",
+  "condition_applied": "baseline (unmodified)",
+  "force_mN": 30,
+  "trial": 3,
+  "input_seed": 12347,
+  "network_seeds": {
+    "cell": 1,
+    "conn": 1,
+    "loc": 1,
+    "stim": 1
+  },
+  "duration_ms": 5000.0,
+  "dt_ms": 0.025,
+  "stim_ratio": 0.075,
+  "model_condition": "baseline",
+  "input_condition": "reference_force_mapping",
+  "population_spike_counts": {
+    "Ab_SAI": 714,
+    "Ab_SAII": 682,
+    "Ad": 139,
+    "C_PEP": 403,
+    "C_NP": 403,
+    "PKC": 1394,
+    "VGLUT3": 1021,
+    "PV": 3429,
+    "DOR": 2237,
+    "TrC": 851,
+    "DYN": 8943,
+    "SOM": 656,
+    "CR": 1004,
+    "ISLET": 0,
+    "NK1": 30
+  },
+  "n_pnk1": 10,
+  "cells": [
+    {
+      "gid": 399,
+      "spike_count": 30,
+      "rate_hz": 6.0
+    },
+    {
+      "gid": 400,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 401,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 402,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 403,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 404,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 405,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 406,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 407,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 408,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    }
+  ],
+  "mean_rate_hz": 0.6,
+  "pnk1_spikes": [
+    {
+      "gid": 399,
+      "time_ms": 576.1250000000045
+    },
+    {
+      "gid": 399,
+      "time_ms": 632.2000000002085
+    },
+    {
+      "gid": 399,
+      "time_ms": 687.850000000411
+    },
+    {
+      "gid": 399,
+      "time_ms": 743.4000000006131
+    },
+    {
+      "gid": 399,
+      "time_ms": 791.6250000007885
+    },
+    {
+      "gid": 399,
+      "time_ms": 835.6750000009488
+    },
+    {
+      "gid": 399,
+      "time_ms": 873.950000001088
+    },
+    {
+      "gid": 399,
+      "time_ms": 912.5250000012284
+    },
+    {
+      "gid": 399,
+      "time_ms": 956.4750000013883
+    },
+    {
+      "gid": 399,
+      "time_ms": 1002.6250000015561
+    },
+    {
+      "gid": 399,
+      "time_ms": 1051.4750000017339
+    },
+    {
+      "gid": 399,
+      "time_ms": 1093.050000001885
+    },
+    {
+      "gid": 399,
+      "time_ms": 1137.6750000020475
+    },
+    {
+      "gid": 399,
+      "time_ms": 1182.0000000022087
+    },
+    {
+      "gid": 399,
+      "time_ms": 1226.600000002371
+    },
+    {
+      "gid": 399,
+      "time_ms": 1264.6750000025095
+    },
+    {
+      "gid": 399,
+      "time_ms": 1305.525000002658
+    },
+    {
+      "gid": 399,
+      "time_ms": 1347.2500000028099
+    },
+    {
+      "gid": 399,
+      "time_ms": 1389.625000002964
+    },
+    {
+      "gid": 399,
+      "time_ms": 1431.2750000031156
+    },
+    {
+      "gid": 399,
+      "time_ms": 1475.2750000032756
+    },
+    {
+      "gid": 399,
+      "time_ms": 1511.6000000034078
+    },
+    {
+      "gid": 399,
+      "time_ms": 1554.5000000035639
+    },
+    {
+      "gid": 399,
+      "time_ms": 1601.7750000037358
+    },
+    {
+      "gid": 399,
+      "time_ms": 1653.9500000039257
+    },
+    {
+      "gid": 399,
+      "time_ms": 1715.1750000041484
+    },
+    {
+      "gid": 399,
+      "time_ms": 1789.8750000044201
+    },
+    {
+      "gid": 399,
+      "time_ms": 1869.6250000047103
+    },
+    {
+      "gid": 399,
+      "time_ms": 1954.4500000050189
+    },
+    {
+      "gid": 399,
+      "time_ms": 2214.4750000029367
+    }
+  ],
+  "elapsed_seconds": 468.72432563000257
+}

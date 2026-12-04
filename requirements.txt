@@ -1,0 +1,4 @@
+neuron==9.0.2
+netpyne==1.1.1
+matplotlib
+numpy

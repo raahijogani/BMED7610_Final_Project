@@ -1,0 +1,176 @@
+AMPA_DynSyn.cpp: ../mods/AMPA_DynSyn.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "AMPA_DynSyn.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./AMPA_DynSyn.o: AMPA_DynSyn.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+B_A.cpp: ../mods/B_A.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "B_A.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./B_A.o: B_A.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+B_DR.cpp: ../mods/B_DR.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "B_DR.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./B_DR.o: B_DR.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+B_NA.cpp: ../mods/B_NA.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "B_NA.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./B_NA.o: B_NA.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+borgka.cpp: ../mods/borgka.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "borgka.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./borgka.o: borgka.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+CaIntraCellDyn.cpp: ../mods/CaIntraCellDyn.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "CaIntraCellDyn.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./CaIntraCellDyn.o: CaIntraCellDyn.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+GABAa_DynSyn.cpp: ../mods/GABAa_DynSyn.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "GABAa_DynSyn.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./GABAa_DynSyn.o: GABAa_DynSyn.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+GABAb_DynSyn.cpp: ../mods/GABAb_DynSyn.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "GABAb_DynSyn.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./GABAb_DynSyn.o: GABAb_DynSyn.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+Glycine_DynSyn.cpp: ../mods/Glycine_DynSyn.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "Glycine_DynSyn.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./Glycine_DynSyn.o: Glycine_DynSyn.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+HH2.cpp: ../mods/HH2.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "HH2.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./HH2.o: HH2.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+HH2new.cpp: ../mods/HH2new.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "HH2new.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./HH2new.o: HH2new.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+iCaAN.cpp: ../mods/iCaAN.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "iCaAN.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./iCaAN.o: iCaAN.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+iCaL.cpp: ../mods/iCaL.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "iCaL.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./iCaL.o: iCaL.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+iKCa.cpp: ../mods/iKCa.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "iKCa.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./iKCa.o: iKCa.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+iNaP.cpp: ../mods/iNaP.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "iNaP.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./iNaP.o: iNaP.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+KDRI.cpp: ../mods/KDRI.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "KDRI.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./KDRI.o: KDRI.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+KDR.cpp: ../mods/KDR.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "KDR.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./KDR.o: KDR.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+NK1_DynSyn.cpp: ../mods/NK1_DynSyn.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "NK1_DynSyn.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./NK1_DynSyn.o: NK1_DynSyn.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+NMDA_DynSyn.cpp: ../mods/NMDA_DynSyn.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "NMDA_DynSyn.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./NMDA_DynSyn.o: NMDA_DynSyn.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+SS.cpp: ../mods/SS.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "SS.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./SS.o: SS.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+vecevent.cpp: ../mods/vecevent.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "vecevent.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./vecevent.o: vecevent.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+
+vsource.cpp: ../mods/vsource.mod $(NOCMODL)
+	@printf " -> $(C_GREEN)NMODL$(C_RESET) $<\\n"
+	(cd "../mods";  MODLUNIT=$(NRNUNITS) $(NOCMODL) "vsource.mod"  -o "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64" )
+
+./vsource.o: vsource.cpp
+	@printf " -> $(C_GREEN)Compiling$(C_RESET) /home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<\\n"
+	$(CXXCOMPILE) -I"../mods" $(INCLUDES) -fPIC -c "/home/raahi/Projects/BMED7610/reference_sdh_model/x86_64/$<" -o $@
+

@@ -184,7 +184,10 @@ def plot_synergy(table, forces, plots_dir):
     """Synergy plot: all three mechanisms' dose curves together (2 panels).
 
     Direct end-of-line drug labels instead of a legend; each curve is
-    anchored at the no-drug iPV-ablation rate (dose 0).
+    anchored at the no-drug iPV-ablation rate (dose 0).  Two horizontal
+    reference lines are drawn: the no-drug iPV-ablation rate (yellow, top)
+    and the healthy baseline rate (dark, bottom) — the gap between a drug
+    curve and the healthy line is how far the rescue falls short.
     """
     import matplotlib
     matplotlib.use('Agg')
@@ -201,6 +204,13 @@ def plot_synergy(table, forces, plots_dir):
                     xy=(0.99, abl), xycoords=('axes fraction', 'data'),
                     ha='right', va='bottom', fontsize=7,
                     color=RESCUE_COLORS['ipv_ablation'])
+        base = table[('baseline', force)][0]
+        ax.axhline(base, color=RESCUE_COLORS['baseline'],
+                   linestyle=':', linewidth=1, zorder=1)
+        ax.annotate(f'Baseline (healthy), no ablation: {base:.1f} Hz',
+                    xy=(0.01, base), xycoords=('axes fraction', 'data'),
+                    ha='left', va='bottom', fontsize=7,
+                    color=RESCUE_COLORS['baseline'])
         entries = []
         for drug in DRUGS:
             xs, ys, sds = [0, *DOSES], [abl], [0.0]
@@ -219,8 +229,9 @@ def plot_synergy(table, forces, plots_dir):
         ax.spines[['top', 'right']].set_visible(False)
         ax.grid(axis='y', alpha=0.2)
     fig.suptitle('Synergy test: pNK1 output vs drug dose (each curve layered on '
-                 'iPV ablation)\nlower = stronger rescue of the allodynic state; '
-                 'compare eDOR-only, ePKC\u03b3-only, and both together', fontsize=11)
+                 'iPV ablation)\nlower = stronger rescue; dotted references = '
+                 'no-drug iPV-ablation rate (top) vs healthy baseline (bottom)',
+                 fontsize=11)
     for ext in ('png', 'svg'):
         fig.savefig(plots_dir / f'drug_synergy.{ext}', dpi=200)
     plt.close(fig)

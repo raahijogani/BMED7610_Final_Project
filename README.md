@@ -110,7 +110,9 @@ state?); `drug_dose_edor.png`, `drug_dose_pkcg.png`, `drug_dose_both.png`
 (one plot per drug mechanism: pNK1 vs dose, one line per representative
 force — default 20, 100, 200 mN; dose 0 = iPV ablation, no drug);
 `drug_synergy.png` (all three mechanisms' dose curves together at 20 and
-200 mN — does *both* drugs sit below either alone?).  The summary table
+200 mN — does *both* drugs sit below either alone?  Horizontal reference
+lines mark the no-drug iPV-ablation rate and the healthy-baseline rate, so
+the remaining gap to healthy is visible).  The summary table
 `drug_synergy_summary.csv` (rescue in Hz/% and an additivity verdict —
 superadditive / additive / subadditive — at each matched dose) and the usual
 per-trial JSONs stay in `data/drug_sweep/`.  All plots use direct end-of-line

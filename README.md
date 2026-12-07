@@ -105,11 +105,15 @@ PV tone: every output synapse of a targeted group has its weight scaled by
 
 Outputs (`data/drug_sweep/`): `drug_rescue_force_response.png/.svg` (force →
 pNK1 for baseline, iPV ablation, and the three 50 %‑dose drugs — does each
-drug rescue the allodynic state?), `drug_dose_response.png/.svg` (pNK1 rate vs
-dose at 20 and 200 mN — does *both* drugs together sit below either alone?),
+drug rescue the allodynic state?); `drug_dose_edor.png`, `drug_dose_pkcg.png`,
+`drug_dose_both.png` (one plot per drug mechanism: pNK1 vs dose, one line per
+representative force — default 20, 100, 200 mN; dose 0 = iPV ablation, no
+ drug); `drug_synergy.png` (all three mechanisms' dose curves together at
+20 and 200 mN — does *both* drugs sit below either alone?);
 `drug_synergy_summary.csv` (rescue in Hz/% and an additivity verdict —
 superadditive / additive / subadditive — at each matched dose), plus the
-usual per-trial JSONs and generic `condition_force_response.png`.
+usual per-trial JSONs and generic `condition_force_response.png`.  All plots
+use direct end-of-line labels instead of legends.
 
 ### Drug results (198 trials, branch `ipv-ablation-drug-candidates`)
 

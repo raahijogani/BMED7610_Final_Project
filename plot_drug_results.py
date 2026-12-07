@@ -40,6 +40,18 @@ RESCUE_CONDITIONS = ('baseline', 'ipv_ablation',
                      'pvabl_drug_edor_50', 'pvabl_drug_pkcg_50',
                      'pvabl_drug_both_50')
 
+# Severity-ordered inferno samples (same ramp as disease_states.INFERNO_RAMP),
+# assigned in observed pNK1-rate order — baseline < both-drugs < ePKCγ-drug <
+# eDOR-drug < iPV ablation — so the color gradient reads as the severity
+# gradient instead of looking arbitrary.
+RESCUE_COLORS = {
+    'baseline': ds.INFERNO_RAMP[0],
+    'pvabl_drug_both_50': ds.INFERNO_RAMP[1],
+    'pvabl_drug_pkcg_50': ds.INFERNO_RAMP[2],
+    'pvabl_drug_edor_50': ds.INFERNO_RAMP[3],
+    'ipv_ablation': ds.INFERNO_RAMP[4],
+}
+
 
 def _mean_sd(output, condition, force, trials):
     values = [validate_trial(output, condition, force, t,
@@ -67,7 +79,7 @@ def plot_rescue(table, forces, output):
         sds = [table[(cond, f)][1] for f in xs]
         ax.errorbar(xs, ys, yerr=sds,
                     fmt='o--' if cond == 'ipv_ablation' else 'o-',
-                    color=ds.CONDITION_COLORS[cond], linewidth=2, markersize=5,
+                    color=RESCUE_COLORS[cond], linewidth=2, markersize=5,
                     capsize=3, label=ds.CONDITION_LABELS[cond], zorder=3)
     ax.axvline(20, color='#888888', linestyle=':', linewidth=1, zorder=1)
     ax.text(20, ax.get_ylim()[1] * 0.98, ' ~20 mN allodynia', va='top', ha='left',
@@ -96,12 +108,12 @@ def plot_dose_response(table, forces, output):
                              squeeze=False)
     for ax, force in zip(axes.flat, forces):
         abl = table[('ipv_ablation', force)][0]
-        ax.axhline(abl, color=ds.CONDITION_COLORS['ipv_ablation'],
+        ax.axhline(abl, color=RESCUE_COLORS['ipv_ablation'],
                    linestyle=':', linewidth=1, zorder=1)
         ax.annotate(f'iPV ablation, no drug: {abl:.1f} Hz',
                     xy=(0.99, abl), xycoords=('axes fraction', 'data'),
                     ha='right', va='bottom', fontsize=7,
-                    color=ds.CONDITION_COLORS['ipv_ablation'])
+                    color=RESCUE_COLORS['ipv_ablation'])
         for drug in DRUGS:
             xs, ys, sds = [0, *DOSES], [abl], [0.0]
             for dose in DOSES:
@@ -109,7 +121,7 @@ def plot_dose_response(table, forces, output):
                 ys.append(mean)
                 sds.append(sd)
             ax.errorbar(xs, ys, yerr=sds, fmt='o-',
-                        color=ds.DRUG_DOSE_COLORS[drug][50], linewidth=2,
+                        color=ds.DRUG_FAMILY_BASE[drug], linewidth=2,
                         markersize=5, capsize=3, zorder=3,
                         label=ds.DRUG_DISPLAY_NAMES[drug])
         ax.set(xlabel='Dose: fraction of group output removed (%)',

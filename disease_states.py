@@ -210,13 +210,34 @@ CONDITION_LABELS = {
     'ipv_ablation': 'iPV ablation',
 }
 
-# Distinct colors for the five condition curves.
+# Severity colormap: five samples of matplotlib's perceptually uniform
+# 'inferno' (t = 0.10 ... 0.90), calmest (dark) -> most disinhibited (bright).
+# Figures assign them in observed pNK1-rate order, so the color order reads
+# as the severity order instead of looking arbitrary.
+INFERNO_RAMP = (
+    '#160b39',  # inferno(0.10) - calmest / healthiest
+    '#6a176e',  # inferno(0.30)
+    '#bc3754',  # inferno(0.50)
+    '#f37819',  # inferno(0.70)
+    '#f6d746',  # inferno(0.90) - hottest / most disinhibited
+)
+
+
+def _blend_toward_white(hex_color, fraction):
+    """Mix ``hex_color`` toward white by ``fraction`` (0..1)."""
+    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    return '#%02x%02x%02x' % tuple(
+        int(round(c + (255 - c) * fraction)) for c in (r, g, b))
+
+
+# Main disease-state plot: severity order = observed pNK1-rate order at every
+# force (baseline < chloride < iPV < partial IRB < complete IRB).
 CONDITION_COLORS = {
-    'baseline': '#1769aa',
-    'complete_irb': '#c8202e',
-    'partial_irb': '#e8743b',
-    'chloride_dysregulation': '#5b9b3f',
-    'ipv_ablation': '#7b4fa0',
+    'baseline': INFERNO_RAMP[0],
+    'chloride_dysregulation': INFERNO_RAMP[1],
+    'ipv_ablation': INFERNO_RAMP[2],
+    'partial_irb': INFERNO_RAMP[3],
+    'complete_irb': INFERNO_RAMP[4],
 }
 
 # --- Drug-candidate conditions ---------------------------------------------
@@ -234,11 +255,19 @@ CONDITION_LABELS.update({
     for cond, (target, dose) in DRUG_CONDITIONS.items()
 })
 
-# Darker shade = stronger dose, so dose ordering reads off the legend.
+# Each drug family keeps one inferno hue (base = full color at the 75% dose);
+# lower doses blend toward white, so darker = stronger dose within a family.
+# The bases match the rescue plot's drug colors (same ramp, severity order).
+DRUG_FAMILY_BASE = {
+    'edor': INFERNO_RAMP[3],   # orange - strongest single-target effect
+    'pkcg': INFERNO_RAMP[2],   # red
+    'both': INFERNO_RAMP[1],   # purple - strongest combined rescue
+}
 DRUG_DOSE_COLORS = {
-    'edor': {25: '#93d6c3', 50: '#2ca25f', 75: '#0b662a'},
-    'pkcg': {25: '#f0b6cf', 50: '#e0699e', 75: '#a83a6d'},
-    'both': {25: '#f2d98d', 50: '#dfa72b', 75: '#96700f'},
+    drug: {25: _blend_toward_white(base, 0.65),
+           50: _blend_toward_white(base, 0.35),
+           75: base}
+    for drug, base in DRUG_FAMILY_BASE.items()
 }
 CONDITION_COLORS.update({
     cond: DRUG_DOSE_COLORS[target][dose]

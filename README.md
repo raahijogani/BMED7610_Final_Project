@@ -103,17 +103,18 @@ PV tone: every output synapse of a targeted group has its weight scaled by
 .venv/bin/python plot_drug_results.py
 ```
 
-Outputs (`data/drug_sweep/`): `drug_rescue_force_response.png/.svg` (force →
-pNK1 for baseline, iPV ablation, and the three 50 %‑dose drugs — does each
-drug rescue the allodynic state?); `drug_dose_edor.png`, `drug_dose_pkcg.png`,
-`drug_dose_both.png` (one plot per drug mechanism: pNK1 vs dose, one line per
-representative force — default 20, 100, 200 mN; dose 0 = iPV ablation, no
- drug); `drug_synergy.png` (all three mechanisms' dose curves together at
-20 and 200 mN — does *both* drugs sit below either alone?);
+Plots are written to `data/plots/drug_sweep/` (kept apart from the results):
+`drug_rescue_force_response.png/.svg` (force → pNK1 for baseline, iPV
+ablation, and the three 50 %‑dose drugs — does each drug rescue the allodynic
+state?); `drug_dose_edor.png`, `drug_dose_pkcg.png`, `drug_dose_both.png`
+(one plot per drug mechanism: pNK1 vs dose, one line per representative
+force — default 20, 100, 200 mN; dose 0 = iPV ablation, no drug);
+`drug_synergy.png` (all three mechanisms' dose curves together at 20 and
+200 mN — does *both* drugs sit below either alone?).  The summary table
 `drug_synergy_summary.csv` (rescue in Hz/% and an additivity verdict —
-superadditive / additive / subadditive — at each matched dose), plus the
-usual per-trial JSONs and generic `condition_force_response.png`.  All plots
-use direct end-of-line labels instead of legends.
+superadditive / additive / subadditive — at each matched dose) and the usual
+per-trial JSONs stay in `data/drug_sweep/`.  All plots use direct end-of-line
+labels instead of legends.
 
 ### Drug results (198 trials, branch `ipv-ablation-drug-candidates`)
 
@@ -201,13 +202,22 @@ Useful flags:
 .venv/bin/python condition_sweep.py --reuse-from data/condition_sweep_old
 ```
 
-## Outputs (`data/condition_sweep/` by default)
+## Outputs
+
+Plots go to `data/plots/<sweep>/` (e.g. `data/plots/condition_sweep/`), kept
+apart from the results:
 
 | file | description |
 |------|-------------|
 | `condition_force_response.png/.svg` | **Main plot** — mean pNK1 firing rate vs. mechanical force, one curve per state (full range + low‑force "allodynia" zoom), error bars = SD across trials. |
 | `pnk1_raster_20mN.png/.svg` | **Output‑activity plot** — pNK1 spike rasters at the allodynia force (20 mN), one panel per state. |
 | `pnk1_raster_200mN.png/.svg` | pNK1 spike rasters at the noxious force (200 mN). |
+
+Results (trial JSONs, tables, metadata) stay in the sweep directory itself
+(`data/condition_sweep/` by default):
+
+| file | description |
+|------|-------------|
 | `condition_response_summary.csv` | mean ± SD pNK1 rate per (condition, force). |
 | `condition_response_trials.csv` | per‑trial pNK1 rates. |
 | `{condition}_{force}mN_trial{n}.json` | full per‑trial result (per‑cell rates, all pNK1 spikes, all‑population spike counts, metadata). |

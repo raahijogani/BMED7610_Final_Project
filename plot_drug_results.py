@@ -10,7 +10,8 @@ four eDOR output synapses, the *ePKC-gamma drug* scales all five ePKC-gamma
 output synapses, and *both drugs* scales each at the same dose (synergy
 test).  Dose % = fraction of group output removed (dose 50 => weights x0.5).
 
-Outputs (written into the sweep directory):
+Plots are written to ``data/plots/<sweep>/`` (``data/plots/drug_sweep/`` by
+default) so figures never mix with the trial JSONs:
 
     drug_rescue_force_response.png/.svg   force -> pNK1 rate for baseline,
         iPV ablation (dashed reference), and the three 50%-dose drug
@@ -22,6 +23,9 @@ Outputs (written into the sweep directory):
     drug_synergy.png/.svg                 all three mechanisms' dose curves
         together at the synergy forces (default 20 and 200 mN): does *both*
         drugs together sit below either drug alone?
+
+The summary table goes into the sweep directory next to the trial JSONs:
+
     drug_synergy_summary.csv              per-force mean rates, rescue in Hz
         and percent, and the additivity verdict at matched doses
         (superadditive / additive / subadditive).
@@ -99,7 +103,7 @@ def load_table(output, conditions, forces, trials):
     return {(c, f): _mean_sd(output, c, f, trials) for c in conditions for f in forces}
 
 
-def plot_rescue(table, forces, output):
+def plot_rescue(table, forces, plots_dir):
     """Force-response: baseline vs iPV ablation vs the three 50%-dose drugs.
 
     Direct end-of-line labels (severity-ordered inferno colors) instead of a
@@ -133,11 +137,11 @@ def plot_rescue(table, forces, output):
                  'eDOR drug: DOR outputs x0.5 | ePKC\u03b3 drug: PKC outputs x0.5 | '
                  'both: x0.5 each')
     for ext in ('png', 'svg'):
-        fig.savefig(output / f'drug_rescue_force_response.{ext}', dpi=200)
+        fig.savefig(plots_dir / f'drug_rescue_force_response.{ext}', dpi=200)
     plt.close(fig)
 
 
-def plot_mechanism_dose_sweep(table, drug, forces, output):
+def plot_mechanism_dose_sweep(table, drug, forces, plots_dir):
     """Dose sweep for ONE drug mechanism: pNK1 rate vs dose, one line per force.
 
     Direct end-of-line force labels instead of a legend.  The dose-0 point of
@@ -172,11 +176,11 @@ def plot_mechanism_dose_sweep(table, drug, forces, output):
     ax.spines[['top', 'right']].set_visible(False)
     ax.grid(axis='y', alpha=0.2)
     for ext in ('png', 'svg'):
-        fig.savefig(output / f'drug_dose_{drug}.{ext}', dpi=200)
+        fig.savefig(plots_dir / f'drug_dose_{drug}.{ext}', dpi=200)
     plt.close(fig)
 
 
-def plot_synergy(table, forces, output):
+def plot_synergy(table, forces, plots_dir):
     """Synergy plot: all three mechanisms' dose curves together (2 panels).
 
     Direct end-of-line drug labels instead of a legend; each curve is
@@ -218,7 +222,7 @@ def plot_synergy(table, forces, output):
                  'iPV ablation)\nlower = stronger rescue of the allodynic state; '
                  'compare eDOR-only, ePKC\u03b3-only, and both together', fontsize=11)
     for ext in ('png', 'svg'):
-        fig.savefig(output / f'drug_synergy.{ext}', dpi=200)
+        fig.savefig(plots_dir / f'drug_synergy.{ext}', dpi=200)
     plt.close(fig)
 
 
@@ -298,16 +302,20 @@ def main():
     conditions = ['baseline', 'ipv_ablation', *ds.DRUG_CONDITION_KEYS]
     table = load_table(output, conditions, forces, args.trials)
 
-    plot_rescue(table, forces, output)
+    # Plots live in their own directory (data/plots/<sweep>/), separate from
+    # the trial JSONs and the summary CSV in `output`.
+    plots_dir = output.parent / 'plots' / output.name
+    plots_dir.mkdir(parents=True, exist_ok=True)
+    plot_rescue(table, forces, plots_dir)
     for drug in DRUGS:
         plot_mechanism_dose_sweep(table, drug,
-                                  tuple(sorted(set(args.dose_plot_forces))), output)
-    plot_synergy(table, tuple(sorted(set(args.synergy_forces))), output)
+                                  tuple(sorted(set(args.dose_plot_forces))), plots_dir)
+    plot_synergy(table, tuple(sorted(set(args.synergy_forces))), plots_dir)
     rows = write_synergy_summary(table, forces, output)
     print_summary(rows, tuple(sorted(set(args.synergy_forces))))
-    print(f'\nPlots: {output}/drug_rescue_force_response.png, '
-          + ', '.join(f'{output}/drug_dose_{d}.png' for d in DRUGS)
-          + f', {output}/drug_synergy.png')
+    print(f'\nPlots: {plots_dir}/drug_rescue_force_response.png, '
+          + ', '.join(f'{plots_dir}/drug_dose_{d}.png' for d in DRUGS)
+          + f', {plots_dir}/drug_synergy.png')
     print(f'Table: {output}/drug_synergy_summary.csv')
 
 

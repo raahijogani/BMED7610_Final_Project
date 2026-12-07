@@ -28,10 +28,13 @@ Outputs (default data/condition_sweep/):
     {condition}_{force}mN_trial{n}_inputs.json    the afferent spike trains
     condition_response_summary.csv                mean +/- SD per (condition,force)
     condition_response_trials.csv                 per-trial means
+    metadata.json
+
+Plots go to their own directory - data/plots/<sweep>/ (default
+data/plots/condition_sweep/) - so figures never mix with the trial JSONs:
     condition_force_response.png / .svg           force-response curves (main plot)
     pnk1_raster_20mN.png / .svg                   pNK1 activity at allodynia force
     pnk1_raster_200mN.png / .svg                  pNK1 activity at noxious force
-    metadata.json
 """
 
 import argparse
@@ -226,6 +229,11 @@ def summarize(output, trials, duration_ms, forces=DEFAULT_FORCES_MN,
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
 
+    # Plots live in their own directory (data/plots/<sweep>/), separate from
+    # the trial JSONs / CSVs / metadata in `output`.
+    plots_dir = output.parent / 'plots' / output.name
+    plots_dir.mkdir(parents=True, exist_ok=True)
+
     results = []
     for condition in conditions:
         for force in forces:
@@ -305,14 +313,14 @@ def summarize(output, trials, duration_ms, forces=DEFAULT_FORCES_MN,
                  f'{trials} trials/force-point - 10 pNK1 neurons - 0-{duration_ms/1000:g} s '
                  f'(same afferent input paired across conditions)', fontsize=12)
     for ext in ('png', 'svg'):
-        fig.savefig(output / f'condition_force_response.{ext}', dpi=200)
+        fig.savefig(plots_dir / f'condition_force_response.{ext}', dpi=200)
     plt.close(fig)
 
     # ---- rasters: pNK1 spike activity at the chosen forces ----------------
     for force in raster_forces:
         if force not in forces:
             continue
-        _plot_raster(output, results, conditions, force, duration_ms, trials)
+        _plot_raster(plots_dir, results, conditions, force, duration_ms, trials)
 
     metadata = {
         'conditions': list(conditions),
@@ -338,10 +346,10 @@ def summarize(output, trials, duration_ms, forces=DEFAULT_FORCES_MN,
     }
     (output / 'metadata.json').write_text(json.dumps(metadata, indent=2) + '\n')
     print(json.dumps(rows, indent=2), flush=True)
-    print(f'Main plot: {output / "condition_force_response.png"}', flush=True)
+    print(f'Main plot: {plots_dir / "condition_force_response.png"}', flush=True)
 
 
-def _plot_raster(output, results, conditions, force, duration_ms, trials):
+def _plot_raster(plot_dir, results, conditions, force, duration_ms, trials):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -386,7 +394,7 @@ def _plot_raster(output, results, conditions, force, duration_ms, trials):
                  f'{force:g} mN\n(each row = one of 10 pNK1 cells; | = a spike)',
                  fontsize=12)
     for ext in ('png', 'svg'):
-        fig.savefig(output / f'pnk1_raster_{force:g}mN.{ext}', dpi=200)
+        fig.savefig(plot_dir / f'pnk1_raster_{force:g}mN.{ext}', dpi=200)
     plt.close(fig)
 
 

@@ -1,0 +1,214 @@
+"""Rescue + dose-response plots for the idealized drug candidates.
+
+Run after the drug sweep (``condition_sweep.py --output data/drug_sweep``):
+
+    .venv/bin/python plot_drug_results.py
+
+Each drug condition layers an idealized output-gain drug on top of iPV
+ablation (see ``disease_states.DRUG_CONDITIONS``): the *eDOR drug* scales all
+four eDOR output synapses, the *ePKC-gamma drug* scales all five ePKC-gamma
+output synapses, and *both drugs* scales each at the same dose (synergy
+test).  Dose % = fraction of group output removed (dose 50 => weights x0.5).
+
+Outputs (written into the sweep directory):
+
+    drug_rescue_force_response.png/.svg   force -> pNK1 rate for baseline,
+        iPV ablation (dashed reference), and the three 50%-dose drug
+        conditions: does each drug rescue the allodynic state, and does the
+        combination rescue more?
+    drug_dose_response.png/.svg           pNK1 rate vs dose at the synergy
+        forces (default 20 and 200 mN), one line per drug, anchored at the
+        no-drug iPV-ablation rate (dose 0).
+    drug_synergy_summary.csv              per-force mean rates, rescue in Hz
+        and percent, and the additivity verdict at matched doses
+        (superadditive / additive / subadditive).
+"""
+
+import argparse
+import csv
+from pathlib import Path
+
+import numpy as np
+
+import disease_states as ds
+from condition_sweep import DEFAULT_FORCES_MN, duration_ms_from_file, validate_trial
+from force_sweep import ROOT
+
+DOSES = (25, 50, 75)          # drug doses actually simulated
+DRUGS = ('edor', 'pkcg', 'both')
+RESCUE_CONDITIONS = ('baseline', 'ipv_ablation',
+                     'pvabl_drug_edor_50', 'pvabl_drug_pkcg_50',
+                     'pvabl_drug_both_50')
+
+
+def _mean_sd(output, condition, force, trials):
+    values = [validate_trial(output, condition, force, t,
+                             duration_ms_from_file(output, condition, force, t))[
+                      'mean_rate_hz']
+              for t in range(1, trials + 1)]
+    return float(np.mean(values)), (float(np.std(values, ddof=1)) if trials > 1 else 0.0)
+
+
+def load_table(output, conditions, forces, trials):
+    """(condition, force) -> (mean pNK1 rate Hz, SD across trials)."""
+    return {(c, f): _mean_sd(output, c, f, trials) for c in conditions for f in forces}
+
+
+def plot_rescue(table, forces, output):
+    """Force-response: baseline vs iPV ablation vs the three 50%-dose drugs."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+
+    xs = sorted(forces)
+    fig, ax = plt.subplots(figsize=(7.6, 5.2), layout='constrained')
+    for cond in RESCUE_CONDITIONS:
+        ys = [table[(cond, f)][0] for f in xs]
+        sds = [table[(cond, f)][1] for f in xs]
+        ax.errorbar(xs, ys, yerr=sds,
+                    fmt='o--' if cond == 'ipv_ablation' else 'o-',
+                    color=ds.CONDITION_COLORS[cond], linewidth=2, markersize=5,
+                    capsize=3, label=ds.CONDITION_LABELS[cond], zorder=3)
+    ax.axvline(20, color='#888888', linestyle=':', linewidth=1, zorder=1)
+    ax.text(20, ax.get_ylim()[1] * 0.98, ' ~20 mN allodynia', va='top', ha='left',
+            fontsize=7, color='#666666')
+    ax.set(xlabel='Mechanical force (mN)', ylabel='Mean pNK1 firing rate (Hz)',
+           ylim=(0, None), xticks=xs)
+    ax.spines[['top', 'right']].set_visible(False)
+    ax.grid(axis='y', alpha=0.2)
+    ax.legend(frameon=False, fontsize=8)
+    ax.set_title('Idealized drug rescue of iPV-ablation allodynia (50% dose)\n'
+                 'eDOR drug: DOR outputs x0.5 | ePKC\u03b3 drug: PKC outputs x0.5 | '
+                 'both: x0.5 each')
+    for ext in ('png', 'svg'):
+        fig.savefig(output / f'drug_rescue_force_response.{ext}', dpi=200)
+    plt.close(fig)
+
+
+def plot_dose_response(table, forces, output):
+    """Dose-response per drug at each synergy force: is 'both' lowest?"""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+
+    n = len(forces)
+    fig, axes = plt.subplots(1, n, figsize=(5.4 * n, 4.8), layout='constrained',
+                             squeeze=False)
+    for ax, force in zip(axes.flat, forces):
+        abl = table[('ipv_ablation', force)][0]
+        ax.axhline(abl, color=ds.CONDITION_COLORS['ipv_ablation'],
+                   linestyle=':', linewidth=1, zorder=1)
+        ax.annotate(f'iPV ablation, no drug: {abl:.1f} Hz',
+                    xy=(0.99, abl), xycoords=('axes fraction', 'data'),
+                    ha='right', va='bottom', fontsize=7,
+                    color=ds.CONDITION_COLORS['ipv_ablation'])
+        for drug in DRUGS:
+            xs, ys, sds = [0, *DOSES], [abl], [0.0]
+            for dose in DOSES:
+                mean, sd = table[(f'pvabl_drug_{drug}_{dose}', force)]
+                ys.append(mean)
+                sds.append(sd)
+            ax.errorbar(xs, ys, yerr=sds, fmt='o-',
+                        color=ds.DRUG_DOSE_COLORS[drug][50], linewidth=2,
+                        markersize=5, capsize=3, zorder=3,
+                        label=ds.DRUG_DISPLAY_NAMES[drug])
+        ax.set(xlabel='Dose: fraction of group output removed (%)',
+               ylabel='Mean pNK1 firing rate (Hz)',
+               xticks=[0, *DOSES], ylim=(0, None))
+        ax.set_title(f'{force:g} mN', fontsize=10)
+        ax.spines[['top', 'right']].set_visible(False)
+        ax.grid(axis='y', alpha=0.2)
+        ax.legend(frameon=False, fontsize=8)
+    fig.suptitle('Synergy test: pNK1 output vs drug dose (each curve layered on '
+                 'iPV ablation)\nlower = stronger rescue of the allodynic state; '
+                 'compare eDOR-only, ePKC\u03b3-only, and both together', fontsize=11)
+    for ext in ('png', 'svg'):
+        fig.savefig(output / f'drug_dose_response.{ext}', dpi=200)
+    plt.close(fig)
+
+
+def _additivity_verdict(both_hz, sum_hz):
+    tol = max(0.5, 0.05 * abs(sum_hz))
+    if both_hz > sum_hz + tol:
+        return 'superadditive'
+    if both_hz < sum_hz - tol:
+        return 'subadditive'
+    return 'additive'
+
+
+def write_synergy_summary(table, forces, output):
+    """Per-force CSV: rates, rescue vs iPV ablation, additivity verdicts."""
+    rows = []
+    for force in sorted(forces):
+        abl, _ = table[('ipv_ablation', force)]
+        row = {'force_mN': force, 'pvabl_rate_hz': abl}
+        for drug in DRUGS:
+            for dose in DOSES:
+                mean, _ = table[(f'pvabl_drug_{drug}_{dose}', force)]
+                rescue = abl - mean
+                row[f'{drug}{dose}_rate_hz'] = mean
+                row[f'{drug}{dose}_rescue_hz'] = rescue
+                row[f'{drug}{dose}_rescue_pct'] = (100.0 * rescue / abl) if abl else float('nan')
+        for dose in DOSES:
+            d_both = abl - table[(f'pvabl_drug_both_{dose}', force)][0]
+            d_sum = (abl - table[(f'pvabl_drug_edor_{dose}', force)][0]) + \
+                    (abl - table[(f'pvabl_drug_pkcg_{dose}', force)][0])
+            row[f'both{dose}_sum_alone_hz'] = d_sum
+            row[f'both{dose}_additivity'] = _additivity_verdict(d_both, d_sum)
+        rows.append(row)
+
+    fieldnames = list(rows[0])
+    with (output / 'drug_synergy_summary.csv').open('w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+    return rows
+
+
+def print_summary(rows, synergy_forces):
+    by_force = {r['force_mN']: r for r in rows}
+    for force in synergy_forces:
+        row = by_force.get(force)
+        if row is None:
+            continue
+        abl = row['pvabl_rate_hz']
+        print(f'\n=== Synergy at {force:g} mN (iPV ablation alone: {abl:.1f} Hz) ===')
+        for drug in DRUGS:
+            parts = []
+            for dose in DOSES:
+                rescue = row[f'{drug}{dose}_rescue_hz']
+                pct = row[f'{drug}{dose}_rescue_pct']
+                parts.append(f'{dose}%: -{rescue:.1f} Hz ({pct:.0f}%)')
+            print(f'  {ds.DRUG_DISPLAY_NAMES[drug]:<14} ' + ' | '.join(parts))
+        for dose in DOSES:
+            print(f'  both@{dose}%: rescue {row[f"both{dose}_rescue_hz"]:.1f} Hz vs '
+                  f'single-drug sum {row[f"both{dose}_sum_alone_hz"]:.1f} Hz -> '
+                  f'{row[f"both{dose}_additivity"]}')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--output', type=Path, default=ROOT / 'data' / 'drug_sweep')
+    parser.add_argument('--trials', type=int, default=3)
+    parser.add_argument('--forces', type=int, nargs='+', default=list(DEFAULT_FORCES_MN))
+    parser.add_argument('--synergy-forces', type=int, nargs='+', default=[20, 200],
+                        help='Forces drawn as dose-response panels')
+    args = parser.parse_args()
+
+    output = args.output.resolve()
+    forces = tuple(sorted(set(args.forces)))
+    conditions = ['baseline', 'ipv_ablation', *ds.DRUG_CONDITION_KEYS]
+    table = load_table(output, conditions, forces, args.trials)
+
+    plot_rescue(table, forces, output)
+    plot_dose_response(table, tuple(sorted(set(args.synergy_forces))), output)
+    rows = write_synergy_summary(table, forces, output)
+    print_summary(rows, tuple(sorted(set(args.synergy_forces))))
+    print(f'\nPlots: {output}/drug_rescue_force_response.png, '
+          f'{output}/drug_dose_response.png')
+    print(f'Table: {output}/drug_synergy_summary.csv')
+
+
+if __name__ == '__main__':
+    main()

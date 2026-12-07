@@ -1,0 +1,141 @@
+{
+  "condition": "baseline",
+  "condition_label": "Baseline (healthy)",
+  "condition_applied": "baseline (unmodified)",
+  "force_mN": 10,
+  "trial": 2,
+  "input_seed": 12346,
+  "network_seeds": {
+    "cell": 1,
+    "conn": 1,
+    "loc": 1,
+    "stim": 1
+  },
+  "duration_ms": 5000.0,
+  "dt_ms": 0.025,
+  "stim_ratio": 0.025,
+  "model_condition": "baseline",
+  "input_condition": "reference_force_mapping",
+  "population_spike_counts": {
+    "Ab_SAI": 676,
+    "Ab_SAII": 680,
+    "Ad": 43,
+    "C_PEP": 148,
+    "C_NP": 148,
+    "PKC": 1350,
+    "VGLUT3": 1018,
+    "PV": 3443,
+    "DOR": 2247,
+    "TrC": 363,
+    "DYN": 7210,
+    "SOM": 468,
+    "CR": 780,
+    "ISLET": 0,
+    "NK1": 12
+  },
+  "n_pnk1": 10,
+  "cells": [
+    {
+      "gid": 399,
+      "spike_count": 12,
+      "rate_hz": 2.4
+    },
+    {
+      "gid": 400,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 401,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 402,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 403,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 404,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 405,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 406,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 407,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    },
+    {
+      "gid": 408,
+      "spike_count": 0,
+      "rate_hz": 0.0
+    }
+  ],
+  "mean_rate_hz": 0.24,
+  "pnk1_spikes": [
+    {
+      "gid": 399,
+      "time_ms": 717.4750000005188
+    },
+    {
+      "gid": 399,
+      "time_ms": 803.6750000008324
+    },
+    {
+      "gid": 399,
+      "time_ms": 883.7000000011235
+    },
+    {
+      "gid": 399,
+      "time_ms": 961.6750000014072
+    },
+    {
+      "gid": 399,
+      "time_ms": 1026.475000001643
+    },
+    {
+      "gid": 399,
+      "time_ms": 1076.800000001826
+    },
+    {
+      "gid": 399,
+      "time_ms": 1133.8000000020334
+    },
+    {
+      "gid": 399,
+      "time_ms": 1194.8000000022553
+    },
+    {
+      "gid": 399,
+      "time_ms": 1257.4750000024833
+    },
+    {
+      "gid": 399,
+      "time_ms": 1325.9750000027325
+    },
+    {
+      "gid": 399,
+      "time_ms": 1419.4250000030725
+    },
+    {
+      "gid": 399,
+      "time_ms": 1549.7750000035467
+    }
+  ],
+  "elapsed_seconds": 540.9544105390014
+}

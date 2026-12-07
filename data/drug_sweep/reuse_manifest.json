@@ -1,0 +1,182 @@
+[
+  {
+    "condition": "baseline",
+    "force_mN": 10,
+    "trial": 1
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 10,
+    "trial": 2
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 10,
+    "trial": 3
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 20,
+    "trial": 1
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 20,
+    "trial": 2
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 20,
+    "trial": 3
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 30,
+    "trial": 1
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 30,
+    "trial": 2
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 30,
+    "trial": 3
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 50,
+    "trial": 1
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 50,
+    "trial": 2
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 50,
+    "trial": 3
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 100,
+    "trial": 1
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 100,
+    "trial": 2
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 100,
+    "trial": 3
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 200,
+    "trial": 1
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 200,
+    "trial": 2
+  },
+  {
+    "condition": "baseline",
+    "force_mN": 200,
+    "trial": 3
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 10,
+    "trial": 1
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 10,
+    "trial": 2
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 10,
+    "trial": 3
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 20,
+    "trial": 1
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 20,
+    "trial": 2
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 20,
+    "trial": 3
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 30,
+    "trial": 1
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 30,
+    "trial": 2
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 30,
+    "trial": 3
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 50,
+    "trial": 1
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 50,
+    "trial": 2
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 50,
+    "trial": 3
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 100,
+    "trial": 1
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 100,
+    "trial": 2
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 100,
+    "trial": 3
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 200,
+    "trial": 1
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 200,
+    "trial": 2
+  },
+  {
+    "condition": "ipv_ablation",
+    "force_mN": 200,
+    "trial": 3
+  }
+]

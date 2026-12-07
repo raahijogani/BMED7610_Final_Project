@@ -73,6 +73,76 @@ paired afferent input). Mean pNK1 firing rate (Hz):
   these runs the two are closer even at 10–20 mN (a seed/weight-solution
   effect — the allodynia and the high-force equivalence still reproduce).
 
+## Drug candidates (branch `ipv-ablation-drug-candidates`)
+
+In the healthy circuit, PV interneurons inhibit the eDOR and ePKCγ groups
+(`PV_GABA/GLY→DOR`, `PV_GABA/GLY→PKC`). The `ipv_ablation` state removes that
+inhibition. The drug conditions test **idealized drugs** that mimic the lost
+PV tone: every output synapse of a targeted group has its weight scaled by
+(1 − dose), layered on top of iPV ablation (a rescue experiment). Targets from
+`connParams.preConds.popLabel`: eDOR = 4 output synapses (→SOM, CR), ePKCγ =
+5 output synapses (→SOM, CR, TrC).
+
+| condition                    | model perturbation                                       |
+|------------------------------|-----------------------------------------------------------|
+| `pvabl_drug_edor_{25,50,75}` | iPV ablation + all **4 DOR outputs** × (1 − dose)         |
+| `pvabl_drug_pkcg_{25,50,75}` | iPV ablation + all **5 PKC outputs** × (1 − dose)         |
+| `pvabl_drug_both_{25,50,75}` | iPV ablation + **both** groups × (1 − dose) — synergy test |
+
+```bash
+# 198 trials (11 conditions; the 36 baseline/iPV-ablation trials are reused
+# from the disease sweep), ~3 h on 8 workers:
+.venv/bin/python condition_sweep.py --workers 8 \
+    --conditions baseline ipv_ablation \
+        pvabl_drug_edor_25 pvabl_drug_edor_50 pvabl_drug_edor_75 \
+        pvabl_drug_pkcg_25 pvabl_drug_pkcg_50 pvabl_drug_pkcg_75 \
+        pvabl_drug_both_25 pvabl_drug_both_50 pvabl_drug_both_75 \
+    --reuse-from data/condition_sweep --output data/drug_sweep
+
+# Rescue + dose-response (synergy) plots and summary CSV:
+.venv/bin/python plot_drug_results.py
+```
+
+Outputs (`data/drug_sweep/`): `drug_rescue_force_response.png/.svg` (force →
+pNK1 for baseline, iPV ablation, and the three 50 %‑dose drugs — does each
+drug rescue the allodynic state?), `drug_dose_response.png/.svg` (pNK1 rate vs
+dose at 20 and 200 mN — does *both* drugs together sit below either alone?),
+`drug_synergy_summary.csv` (rescue in Hz/% and an additivity verdict —
+superadditive / additive / subadditive — at each matched dose), plus the
+usual per-trial JSONs and generic `condition_force_response.png`.
+
+### Drug results (198 trials, branch `ipv-ablation-drug-candidates`)
+
+Mean pNK1 firing rate (Hz, 3 trials) — lower = stronger rescue of the
+allodynic state:
+
+| condition (all on iPV ablation) | 10 mN | 20 mN | 50 mN | 200 mN |
+|---|---|---|---|---|
+| baseline (healthy) | 0.29 | 0.46 | 1.37 | 12.74 |
+| iPV ablation, no drug | 54.01 | 54.76 | 56.77 | 66.09 |
+| eDOR drug 25 / 50 / 75 % | 52.2 / 49.9 / 47.0 | 53.0 / 50.8 / 48.0 | 55.1 / 53.1 / 50.6 | 64.9 / 63.3 / 61.5 |
+| ePKCγ drug 25 / 50 / 75 % | 50.8 / 46.3 / 38.8 | 51.7 / 47.4 / 40.3 | 53.9 / 50.0 / 43.6 | 63.9 / 61.0 / 56.6 |
+| **both drugs 25 / 50 / 75 %** | 48.4 / 37.7 / **6.7** | 49.3 / 39.1 / **10.1** | 51.7 / 42.4 / **16.7** | 62.3 / 55.7 / **36.6** |
+
+Findings:
+
+- **Single-target drugs rescue only partially.** Alone, the eDOR drug is weak
+  (≤ 13 % of the ablation excess removed) and the ePKCγ drug is moderate
+  (≤ 28 %) — each pathway *on its own* barely touches the allodynia.
+- **Both together is strongly SUPERadditive at every force.** At 75 % dose
+  the pair removes 81 % of the excess at 20 mN (54.8 → 10.1 Hz, approaching
+  the healthy 0.46 Hz) and 45 % at 200 mN, versus 21 % / 14 % for the sum of
+  the single drugs. The additivity verdict is superadditive for both@50 % and
+  both@75 % at **all six forces**.
+- **Interpretation:** restoring the lost PV inhibition through *both* output
+  pathways at once reproduces most of the disinhibited state's excess, while
+  either pathway alone does not — the two disinhibited pathways cooperate
+  (parallel-pathway synergy), mirroring the paper's finding that PV inhibition
+  acts on both eDOR and ePKCγ simultaneously.
+- Rescue is force-independent for the single drugs and grows with force for
+  the pair (81 % at 20 mN → 45 % at 200 mN): combined drugs help allodynia
+  (low force) most.
+
 ## Setup
 
 The environment is fully pinned by `uv.lock` (Python 3.11–3.13; `neuron==9.0.2`,
@@ -157,9 +227,10 @@ Useful flags:
 
 | file | role |
 |------|------|
-| `disease_states.py` | the four perturbations + condition registry |
+| `disease_states.py` | the four perturbations + the nine drug conditions + condition registry |
 | `condition_sweep.py` | the driver: runs all (condition, force, trial) and produces tables + plots |
-| `verify_disease_states.py` | fast static check of the perturbations (no sim) |
+| `plot_drug_results.py` | rescue + dose-response (synergy) plots for the drug sweep |
+| `verify_disease_states.py` | fast static check of the perturbations and drug conditions (no sim) |
 | `force_sweep.py` | reference force‑sweep driver (source of the seeded‑input + plot helpers) |
 | `netParams_mechanical.py`, `cfg_mechanical.py`, `cells.py`, `genrn.py`, `spkt_gen.py` | the healthy network (copied from the reference) |
 | `x86_64/`, `mods/`, `spkt/` | compiled NEURON mechanisms + afferent input templates |

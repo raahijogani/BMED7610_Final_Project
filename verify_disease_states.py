@@ -37,8 +37,11 @@ def main():
     print('-' * 72)
 
     failures = []
+    n_checked = 0
 
     def check(name, cond, detail=''):
+        nonlocal n_checked
+        n_checked += 1
         status = 'PASS' if cond else 'FAIL'
         print(f'[{status}] {name:<28} {detail}')
         if not cond:
@@ -96,11 +99,45 @@ def main():
           all(abs(np_['synMechParams'][s]['e'] - base_e[s]) < 1e-15 for s in INH),
           tag)
 
+    # ---- Idealized drug conditions (iPV ablation + output-gain drugs) ----
+    def pop_outputs(netParams, pop_label):
+        """name -> weight for every connParams with a matching preConds pop."""
+        return {name: c['weight'] for name, c in netParams['connParams'].items()
+                if isinstance(c, dict) and isinstance(c.get('preConds'), dict)
+                and c['preConds'].get('popLabel') == pop_label}
+
+    base_dor = pop_outputs(BASE, 'DOR')
+    base_pkcg = pop_outputs(BASE, 'PKC')
+    check('DOR has 4 output synapses', len(base_dor) == 4,
+          ', '.join(sorted(base_dor)))
+    check('PKC has 5 output synapses', len(base_pkcg) == 5,
+          ', '.join(sorted(base_pkcg)))
+
+    for cond in ds.DRUG_CONDITION_KEYS:
+        _, _, target, dose = cond.split('_')
+        gain = 1.0 - int(dose) / 100.0
+        np_ = copy.deepcopy(BASE)
+        tag = ds.apply_condition(np_, cond)
+        w_dor = pop_outputs(np_, 'DOR')
+        w_pkcg = pop_outputs(np_, 'PKC')
+
+        def scaled_correctly(w, base, expect_gain):
+            return w.keys() == base.keys() and all(
+                abs(w[n] - base[n] * expect_gain) < 1e-12 for n in base)
+
+        want_dor = gain if target in ('edor', 'both') else 1.0
+        want_pkcg = gain if target in ('pkcg', 'both') else 1.0
+        check(cond,
+              np_['popParams']['PV']['numCells'] == 0
+              and scaled_correctly(w_dor, base_dor, want_dor)
+              and scaled_correctly(w_pkcg, base_pkcg, want_pkcg),
+              f'PV->0; DOR x{want_dor:g}, PKC x{want_pkcg:g}; tag={tag}')
+
     print('-' * 72)
     if failures:
         print(f'FAILED: {failures}')
         sys.exit(1)
-    print(f'ALL {5} condition checks PASSED')
+    print(f'ALL {n_checked} condition checks PASSED')
 
 
 if __name__ == '__main__':

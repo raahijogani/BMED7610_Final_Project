@@ -22,6 +22,14 @@ Applying any of these to the *unmodified* (healthy) ``netParams`` reproduces
 the corresponding disease state.  Every perturbation is applied to a fresh
 ``netParams`` inside its own worker process, so trials never share mutated
 state.  The identity perturbation (``baseline``) leaves the network healthy.
+
+Drug-candidate conditions (branch ``ipv-ablation-drug-candidates``) compose
+on top of ``ipv_ablation``: an *idealized drug* scales every output synapse
+of the eDOR group (``'DOR'``) and/or the ePKC\u03b3 group (``'PKC'``) by
+(1 - dose), mimicking the inhibitory tone the ablated PV neurons used to
+provide onto those groups.  Each drug is tested alone at 25/50/75% doses,
+and both together at the same doses (synergy test); see ``DRUG_CONDITIONS``
+below and ``plot_drug_results.py``.
 """
 
 # Synaptic mechanisms that carry fast inhibitory (anion-gated) current.
@@ -101,6 +109,79 @@ def ipv_ablation(netParams):
 
 
 # ---------------------------------------------------------------------------
+# Idealized drug candidates (branch: ipv-ablation-drug-candidates)
+# ---------------------------------------------------------------------------
+# In the healthy circuit, PV interneurons inhibit the eDOR and ePKC\u03b3 groups
+# (connParams 'PV_GABA/GLY->DOR' and 'PV_GABA/GLY->PKC').  The iPV-ablation
+# disease state removes that inhibition; the idealized drugs below mimic the
+# lost PV tone by directly suppressing the target groups: every output
+# synapse from a targeted population has its weight scaled by (1 - dose) --
+# the same weight-manipulation idiom the paper uses for IRB and ablations.
+#
+# Targets (from netParams.connParams preConds.popLabel):
+#   'DOR' -> 4 output connParams (DOR_AMPA/NMDA -> SOM, CR)
+#   'PKC' -> 5 output connParams (PKC_AMPA/NMDA -> SOM, CR; PKC_AMPA -> TrC)
+
+# Each drug condition: (target, dose %).  Conditions layer on iPV ablation,
+# testing the drug as a candidate rescue for the ablation phenotype.
+DRUG_CONDITIONS = {
+    'pvabl_drug_edor_25': ('edor', 25),
+    'pvabl_drug_edor_50': ('edor', 50),
+    'pvabl_drug_edor_75': ('edor', 75),
+    'pvabl_drug_pkcg_25': ('pkcg', 25),
+    'pvabl_drug_pkcg_50': ('pkcg', 50),
+    'pvabl_drug_pkcg_75': ('pkcg', 75),
+    'pvabl_drug_both_25': ('both', 25),
+    'pvabl_drug_both_50': ('both', 50),
+    'pvabl_drug_both_75': ('both', 75),
+}
+
+DRUG_TARGET_POPS = {'edor': ('DOR',), 'pkcg': ('PKC',), 'both': ('DOR', 'PKC')}
+DRUG_DISPLAY_NAMES = {'edor': 'eDOR drug', 'pkcg': 'ePKC\u03b3 drug',
+                      'both': 'both drugs'}
+
+
+def drug_inhibition(netParams, pop_label, dose_pct):
+    """Idealized drug against one population: scale all of its output synapses.
+
+    Multiplies the ``weight`` of every connParams whose ``preConds.popLabel``
+    equals ``pop_label`` by (1 - dose_pct/100).  Returns the number of output
+    synapses scaled.
+    """
+    if not 0 <= dose_pct < 100:
+        raise ValueError(f'dose_pct must be in [0, 100), got {dose_pct}')
+    gain = 1.0 - dose_pct / 100.0
+    scaled = 0
+    for name, conn in netParams['connParams'].items():
+        pre = conn.get('preConds') if isinstance(conn, dict) else None
+        if isinstance(pre, dict) and pre.get('popLabel') == pop_label:
+            conn['weight'] = conn['weight'] * gain
+            scaled += 1
+    if scaled == 0:
+        raise ValueError(f'No output connParams found for population {pop_label!r}')
+    return scaled
+
+
+def drug_edor(netParams, dose_pct):
+    """eDOR-selective drug: all DOR output weights multiplied by (1 - dose)."""
+    return drug_inhibition(netParams, 'DOR', dose_pct)
+
+
+def drug_pkcg(netParams, dose_pct):
+    """ePKC\u03b3-selective drug: all PKC output weights multiplied by (1 - dose)."""
+    return drug_inhibition(netParams, 'PKC', dose_pct)
+
+
+def _make_drug_condition(target, dose_pct):
+    """Build a composable condition: iPV ablation, then drug(s) on target(s)."""
+    def apply(netParams):
+        ipv_ablation(netParams)
+        return '+'.join(str(drug_inhibition(netParams, pop, dose_pct))
+                        for pop in DRUG_TARGET_POPS[target])
+    return apply
+
+
+# ---------------------------------------------------------------------------
 # Registry used by condition_sweep.py
 # ---------------------------------------------------------------------------
 
@@ -138,6 +219,45 @@ CONDITION_COLORS = {
     'ipv_ablation': '#7b4fa0',
 }
 
+# --- Drug-candidate conditions ---------------------------------------------
+# Sweep order: drug_edor dose sweep, then drug_pkcg dose sweep, then the
+# both-drug synergy conditions at matched doses.
+DRUG_CONDITION_KEYS = tuple(DRUG_CONDITIONS)
+
+CONDITION_FUNCTIONS.update({
+    cond: _make_drug_condition(target, dose)
+    for cond, (target, dose) in DRUG_CONDITIONS.items()
+})
+
+CONDITION_LABELS.update({
+    cond: f'iPV abl + {DRUG_DISPLAY_NAMES[target]} ({dose}% dose)'
+    for cond, (target, dose) in DRUG_CONDITIONS.items()
+})
+
+# Darker shade = stronger dose, so dose ordering reads off the legend.
+DRUG_DOSE_COLORS = {
+    'edor': {25: '#93d6c3', 50: '#2ca25f', 75: '#0b662a'},
+    'pkcg': {25: '#f0b6cf', 50: '#e0699e', 75: '#a83a6d'},
+    'both': {25: '#f2d98d', 50: '#dfa72b', 75: '#96700f'},
+}
+CONDITION_COLORS.update({
+    cond: DRUG_DOSE_COLORS[target][dose]
+    for cond, (target, dose) in DRUG_CONDITIONS.items()
+})
+
+# One-line description of each perturbation (written to metadata.json).
+CONDITION_PERTURBATIONS = {
+    'complete_irb': 'All GABA+GLY connParams weight -> 0',
+    'partial_irb': 'All GABA+GLY connParams weight -> 10%',
+    'chloride_dysregulation': "synMechParams['GABA'/'GLY']['e'] -70 -> -45 mV",
+    'ipv_ablation': "popParams['PV']['numCells'] -> 0",
+}
+CONDITION_PERTURBATIONS.update({
+    cond: (f"iPV ablation + {'+'.join(DRUG_TARGET_POPS[target])} outputs "
+           f'x{1 - dose / 100:g} ({dose}% dose)')
+    for cond, (target, dose) in DRUG_CONDITIONS.items()
+})
+
 
 def apply_condition(netParams, condition):
     """Apply one named condition to a fresh netParams; return a short tag.
@@ -152,5 +272,7 @@ def apply_condition(netParams, condition):
                        f'choose from {sorted(CONDITION_FUNCTIONS)}')
     func = CONDITION_FUNCTIONS[condition]
     result = func(netParams)
+    if isinstance(result, str):
+        return f'{condition}: {result}'
     return f'{condition}: inhibited={result}' if isinstance(result, int) \
         else f'{condition}: applied'

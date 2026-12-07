@@ -17,6 +17,12 @@ Conditions (see disease_states.py; validated in Medlock et al. 2022 Figs 4,6):
     chloride_dysregulation   anion E_inh -70 -> -45 mV          (KCC2)
     ipv_ablation             PV interneuron count -> 0
 
+Drug-candidate conditions (branch ipv-ablation-drug-candidates) layer an
+idealized output-gain drug on top of iPV ablation; the nine keys are in
+ds.DRUG_CONDITION_KEYS, e.g.:
+    --conditions baseline ipv_ablation pvabl_drug_edor_50 ... \
+        --reuse-from data/condition_sweep --output data/drug_sweep
+
 Outputs (default data/condition_sweep/):
     {condition}_{force}mN_trial{n}.json           per-trial pNK1 + all spikes
     {condition}_{force}mN_trial{n}_inputs.json    the afferent spike trains
@@ -321,12 +327,8 @@ def summarize(output, trials, duration_ms, forces=DEFAULT_FORCES_MN,
         'paired_design': 'Same afferent seed across every condition and force within a trial '
                          '(seed = BASE_SEED + trial - 1); condition differences are due only '
                          'to the network perturbation',
-        'perturbations': {
-            'complete_irb': 'All GABA+GLY connParams weight -> 0',
-            'partial_irb': 'All GABA+GLY connParams weight -> 10%',
-            'chloride_dysregulation': "synMechParams['GABA'/'GLY']['e'] -70 -> -45 mV",
-            'ipv_ablation': "popParams['PV']['numCells'] -> 0",
-        },
+        'perturbations': {c: ds.CONDITION_PERTURBATIONS[c] for c in conditions
+                          if c in ds.CONDITION_PERTURBATIONS},
         'reference': 'Medlock et al. 2022, bioRxiv 10.1101/2021.06.09.447785, Figs 4 & 6',
         'reproduce_command': shlex.join([
             '.venv/bin/python', 'condition_sweep.py', '--trials', str(trials),

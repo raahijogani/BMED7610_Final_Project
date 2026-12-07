@@ -145,7 +145,10 @@ def plot_mechanism_dose_sweep(table, drug, forces, plots_dir):
     """Dose sweep for ONE drug mechanism: pNK1 rate vs dose, one line per force.
 
     Direct end-of-line force labels instead of a legend.  The dose-0 point of
-    every line is the iPV-ablation (no-drug) rate at that force.
+    every line is the iPV-ablation (no-drug) rate at that force.  Each force
+    also gets two dotted reference lines in its own color — its no-drug
+    iPV-ablation rate and its healthy-baseline rate — so the rescue gap to
+    healthy is visible for every force.
     """
     import matplotlib
     matplotlib.use('Agg')
@@ -165,6 +168,21 @@ def plot_mechanism_dose_sweep(table, drug, forces, plots_dir):
         ax.errorbar(xs, ys, yerr=sds, fmt='o-', color=color, linewidth=2,
                     markersize=5, capsize=3, zorder=3)
         entries.append((f'{force:g} mN', xs[-1], ys[-1], color))
+        # Per-force reference lines (same idea as the synergy plot): the
+        # force's no-drug iPV-ablation rate and its healthy-baseline rate,
+        # drawn in the force's own color so the rescue gap to healthy reads
+        # off directly.
+        base = table[('baseline', force)][0]
+        ax.axhline(mean0, color=color, linestyle=':', linewidth=0.9,
+                   alpha=0.55, zorder=1)
+        ax.axhline(base, color=color, linestyle=':', linewidth=0.9,
+                   alpha=0.55, zorder=1)
+        ax.annotate(f'{force:g} mN iPV ablation: {mean0:.1f} Hz',
+                    xy=(0.99, mean0), xycoords=('axes fraction', 'data'),
+                    ha='right', va='bottom', fontsize=6.5, color=color)
+        ax.annotate(f'{force:g} mN healthy: {base:.1f} Hz',
+                    xy=(0.01, base), xycoords=('axes fraction', 'data'),
+                    ha='left', va='bottom', fontsize=6.5, color=color)
     _label_line_ends(ax, entries, pad_units=16)
     ax.set(xlabel='Dose: fraction of group output removed (%)',
            ylabel='Mean pNK1 firing rate (Hz)', xticks=xs, ylim=(0, None))
@@ -172,7 +190,9 @@ def plot_mechanism_dose_sweep(table, drug, forces, plots_dir):
     ax.set_title(f'{ds.DRUG_DISPLAY_NAMES[drug]} dose sweep \u2014 one line per force '
                  f'({force_list})\n'
                  'dose 0 = iPV ablation (no drug); dose % = output weight '
-                 '\u00d7(1 \u2212 dose/100)', fontsize=9)
+                 '\u00d7(1 \u2212 dose/100)\n'
+                 'dotted per-force references: no-drug iPV-ablation rate and '
+                 'healthy-baseline rate', fontsize=9)
     ax.spines[['top', 'right']].set_visible(False)
     ax.grid(axis='y', alpha=0.2)
     for ext in ('png', 'svg'):

@@ -108,7 +108,9 @@ Plots are written to `data/plots/drug_sweep/` (kept apart from the results):
 ablation, and the three 50 %‑dose drugs — does each drug rescue the allodynic
 state?); `drug_dose_edor.png`, `drug_dose_pkcg.png`, `drug_dose_both.png`
 (one plot per drug mechanism: pNK1 vs dose, one line per representative
-force — default 20, 100, 200 mN; dose 0 = iPV ablation, no drug);
+force — default 20, 100, 200 mN; dose 0 = iPV ablation, no drug; each force
+draws dotted reference lines for its no-drug ablation rate and its
+healthy-baseline rate, so the remaining gap to healthy is visible);
 `drug_synergy.png` (all three mechanisms' dose curves together at 20 and
 200 mN — does *both* drugs sit below either alone?  Horizontal reference
 lines mark the no-drug iPV-ablation rate and the healthy-baseline rate, so

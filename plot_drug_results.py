@@ -13,10 +13,11 @@ test).  Inhibition % = fraction of group output removed (inhibition 50 => weight
 Plots are written to ``data/plots/<sweep>/`` (``data/plots/drug_sweep/`` by
 default) so figures never mix with the trial JSONs:
 
-    drug_rescue_force_response.png/.svg   force -> pNK1 rate for baseline,
-        iPV ablation (dashed reference), and the three 50%-inhibition drug
-        conditions: does each drug rescue the allodynic state, and does the
-        combination rescue more?
+    drug_rescue_force_response.png/.svg   force -> pNK1 rate, drawn as one
+        panel per inhibition level (25 / 50 / 75 %): each panel shows the
+        baseline + iPV ablation (dashed reference) and the three drugs at that
+        level.  Does each drug rescue the allodynic state, how does rescue
+        scale with inhibition, and does the combination rescue more?
     drug_inhibition_{edor,pkcg,both}.png/.svg   one plot per drug mechanism: pNK1
         rate vs inhibition with one line per representative force (default 20,
         100, 200 mN).  Inhibition 0 = the iPV-ablation (no-drug) rate.
@@ -45,30 +46,26 @@ from force_sweep import ROOT
 
 INHIBITIONS = (25, 50, 75)          # drug inhibition levels actually simulated
 DRUGS = ('edor', 'pkcg', 'both')
-RESCUE_CONDITIONS = ('baseline', 'ipv_ablation',
-                     'pvabl_drug_edor_50', 'pvabl_drug_pkcg_50',
-                     'pvabl_drug_both_50')
+# The rescue force plot is drawn as one panel per inhibition level
+# (INHIBITIONS = 25 / 50 / 75 %).  Each panel shows the baseline and untreated
+# iPV-ablation references plus the three drugs at that level, so the dose
+# response reads across columns.  Drug colors/labels come from disease_states
+# (DRUG_FAMILY_BASE / DRUG_DISPLAY_NAMES), the same mapping the synergy plot
+# uses.
 
 # Severity-ordered inferno samples (same ramp as disease_states.INFERNO_RAMP),
 # assigned in observed pNK1-rate order — baseline < both-drugs < ePKCγ-drug <
 # eDOR-drug < iPV ablation — so the color gradient reads as the severity
 # gradient instead of looking arbitrary.
-RESCUE_COLORS = {
+RESCUE_COLORS = {                 # reference lines — same color in every panel
     'baseline': ds.INFERNO_RAMP[0],
-    'pvabl_drug_both_50': ds.INFERNO_RAMP[1],
-    'pvabl_drug_pkcg_50': ds.INFERNO_RAMP[2],
-    'pvabl_drug_edor_50': ds.INFERNO_RAMP[3],
     'ipv_ablation': ds.INFERNO_RAMP[4],
 }
 
-# Short end-of-line labels for the rescue plot (legends removed).
-RESCUE_LABELS = {
-    'baseline': 'Baseline (healthy)',
-    'ipv_ablation': 'iPV ablation',
-    'pvabl_drug_edor_50': 'eDOR drug 50%',
-    'pvabl_drug_pkcg_50': 'ePKC\u03b3 drug 50%',
-    'pvabl_drug_both_50': 'both drugs 50%',
-}
+# Reference-line labels for the rescue plot; drug labels come from
+# disease_states.DRUG_DISPLAY_NAMES.
+RESCUE_REF_LABELS = {'baseline': 'Baseline (healthy)',
+                     'ipv_ablation': 'iPV ablation'}
 
 # Force-line colors for the per-mechanism inhibition-sweep plots: inferno samples,
 # dark purple (innocuous) -> orange (noxious), so color = mechanical
@@ -104,38 +101,53 @@ def load_table(output, conditions, forces, trials):
 
 
 def plot_rescue(table, forces, plots_dir):
-    """Force-response: baseline vs iPV ablation vs the three 50%-inhibition drugs.
+    """Force-response rescue, one panel per inhibition level (25 / 50 / 75 %).
 
-    Direct end-of-line labels (severity-ordered inferno colors) instead of a
-    legend.
+    Each panel draws the baseline + untreated-iPV-ablation references and the
+    three drugs (eDOR, ePKC-gamma, both) at that panel's inhibition level, so
+    the dose response reads across columns as stronger inhibition -> deeper
+    rescue.  Direct end-of-line labels (severity-ordered inferno colors), the
+    same drug colors/labels the synergy plot uses.
     """
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
 
     xs = sorted(forces)
-    fig, ax = plt.subplots(figsize=(8.6, 5.2), layout='constrained')
-    entries = []
-    for cond in RESCUE_CONDITIONS:
-        ys = [table[(cond, f)][0] for f in xs]
-        sds = [table[(cond, f)][1] for f in xs]
-        color = RESCUE_COLORS[cond]
-        ax.errorbar(xs, ys, yerr=sds,
-                    fmt='o--' if cond == 'ipv_ablation' else 'o-',
-                    color=color, linewidth=2, markersize=5,
-                    capsize=3, zorder=3)
-        entries.append((RESCUE_LABELS[cond], xs[-1], ys[-1], color))
-    _label_line_ends(ax, entries, pad_units=42)
-    ax.axvline(20, color='#888888', linestyle=':', linewidth=1, zorder=1)
-    ax.text(20, ax.get_ylim()[1] * 0.98, ' ~20 mN allodynia', va='top', ha='left',
-            fontsize=7, color='#666666')
-    ax.set(xlabel='Mechanical force (mN)', ylabel='Mean pNK1 firing rate (Hz)',
-           ylim=(0, None), xticks=xs)
-    ax.spines[['top', 'right']].set_visible(False)
-    ax.grid(axis='y', alpha=0.2)
-    ax.set_title('Idealized drug rescue of iPV-ablation allodynia (50% inhibition)\n'
-                 'eDOR drug: DOR outputs x0.5 | ePKC\u03b3 drug: PKC outputs x0.5 | '
-                 'both: x0.5 each')
+    n = len(INHIBITIONS)
+    fig, axes = plt.subplots(1, n, figsize=(5.7 * n, 5.2), layout='constrained')
+    for ax, level in zip(axes, INHIBITIONS):
+        entries = []
+        for cond in ('baseline', 'ipv_ablation'):
+            ys = [table[(cond, f)][0] for f in xs]
+            sds = [table[(cond, f)][1] for f in xs]
+            color = RESCUE_COLORS[cond]
+            ax.errorbar(xs, ys, yerr=sds,
+                        fmt='o--' if cond == 'ipv_ablation' else 'o-',
+                        color=color, linewidth=2, markersize=5,
+                        capsize=3, zorder=3)
+            entries.append((RESCUE_REF_LABELS[cond], xs[-1], ys[-1], color))
+        for drug in DRUGS:
+            cond = f'pvabl_drug_{drug}_{level}'
+            ys = [table[(cond, f)][0] for f in xs]
+            sds = [table[(cond, f)][1] for f in xs]
+            color = ds.DRUG_FAMILY_BASE[drug]
+            ax.errorbar(xs, ys, yerr=sds, fmt='o-', color=color,
+                        linewidth=2, markersize=5, capsize=3, zorder=3)
+            entries.append((ds.DRUG_DISPLAY_NAMES[drug], xs[-1], ys[-1], color))
+        _label_line_ends(ax, entries, pad_units=40)
+        ax.axvline(20, color='#888888', linestyle=':', linewidth=1, zorder=1)
+        ax.text(20, ax.get_ylim()[1] * 0.98, ' ~20 mN allodynia', va='top',
+                ha='left', fontsize=7, color='#666666')
+        ax.set(xlabel='Mechanical force (mN)', ylabel='Mean pNK1 firing rate (Hz)',
+               ylim=(0, None), xticks=xs)
+        ax.spines[['top', 'right']].set_visible(False)
+        ax.grid(axis='y', alpha=0.2)
+        ax.set_title(f'{level}% inhibition', fontsize=12)
+    fig.suptitle('Idealized drug rescue of iPV-ablation allodynia / hyperalgesia\n'
+                 'each column = one inhibition level; drug curves sitting below the '
+                 'dashed iPV-ablation line = rescue (baseline = healthy reference)',
+                 fontsize=11)
     for ext in ('png', 'svg'):
         fig.savefig(plots_dir / f'drug_rescue_force_response.{ext}', dpi=200)
     plt.close(fig)

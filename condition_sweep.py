@@ -33,9 +33,8 @@ Outputs (default data/condition_sweep/):
 Plots go to their own directory - data/plots/<sweep>/ (default
 data/plots/condition_sweep/) - so figures never mix with the trial JSONs:
     condition_force_response.png / .svg           force-response curves (main plot)
-    pnk1_raster_<condition>_20mN.png / .svg       pNK1 activity at allodynia force
-    pnk1_raster_<condition>_200mN.png / .svg      pNK1 activity at noxious force
-    (one raster figure per condition at each force, so each stays small)
+    pnk1_raster_20mN.png / .svg                   pNK1 activity at allodynia force
+    pnk1_raster_200mN.png / .svg                  pNK1 activity at noxious force
 """
 
 import argparse
@@ -351,45 +350,52 @@ def summarize(output, trials, duration_ms, forces=DEFAULT_FORCES_MN,
 
 
 def _plot_raster(plot_dir, results, conditions, force, duration_ms, trials):
-    """One raster figure per condition: each figure shows the 10 pNK1 cells for
-    a SINGLE condition at one force, so figures stay small instead of stacking
-    every condition into one tall panel.  Uses the first available trial."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
 
+    # Use the first available trial per condition for a clean raster.
+    per_condition = {}
     for condition in conditions:
         matches = [r for r in results if r['condition'] == condition
                    and r['force_mN'] == force]
         if not matches:
             continue
-        res = min(matches, key=lambda r: r['trial'])
+        first = min(matches, key=lambda r: r['trial'])
+        per_condition[condition] = first
+
+    if not per_condition:
+        return
+    n_rows = len(per_condition)
+    fig, axes = plt.subplots(n_rows, 1, figsize=(9, 0.95 * n_rows + 1.6),
+                             layout='constrained', squeeze=False)
+    for ax, condition in zip(axes.flat, per_condition):
+        res = per_condition[condition]
         gids = [c['gid'] for c in res['cells']]
-        color = ds.CONDITION_COLORS[condition]
-        n_cells = len(gids)
-        fig, ax = plt.subplots(figsize=(9, 0.38 * n_cells + 1.2),
-                               layout='constrained')
         for row, gid in enumerate(gids):
             times = [s['time_ms'] for s in res['pnk1_spikes'] if s['gid'] == gid]
             if times:
-                ax.plot(times, [row] * len(times), '|', color=color,
-                        markersize=4, markeredgewidth=0.8, zorder=3)
-        ax.set(yticks=range(n_cells), xlim=(0, duration_ms),
-               ylim=(-0.6, n_cells - 0.4))
+                ax.plot(times, [row] * len(times), '|',
+                        color=ds.CONDITION_COLORS[condition], markersize=4,
+                        markeredgewidth=0.8, zorder=3)
+        rate = res['mean_rate_hz']
+        ax.set(yticks=[], xlim=(0, duration_ms), ylim=(-0.6, len(gids) - 0.4))
+        ax.set_yticks(range(len(gids)))
         ax.set_yticklabels([f'#{g}' for g in gids], fontsize=6)
-        ax.set_title(f'{ds.CONDITION_LABELS[condition]} at {force:g} mN  -  '
-                     f'mean {res["mean_rate_hz"]:.2f} Hz (trial {res["trial"]})',
-                     loc='left', color=color, fontsize=10)
+        ax.set_title(f'{ds.CONDITION_LABELS[condition]}  -  mean {rate:.2f} Hz '
+                     f'(trial {res["trial"]})', loc='left',
+                     color=ds.CONDITION_COLORS[condition], fontsize=10)
         ax.spines[['top', 'right']].set_visible(False)
         ax.grid(axis='x', alpha=0.15)
-        ax.set_xlabel('Time (ms)')
+    axes.flat[-1].set_xlabel('Time (ms)')
+    for ax in axes.flat:
         ax.set_ylabel('pNK1\n#gid', fontsize=7)
-        fig.suptitle('Spinal dorsal horn output: pNK1 projection-neuron activity\n'
-                     '(each row = one of 10 pNK1 cells; | = a spike)', fontsize=11)
-        for ext in ('png', 'svg'):
-            fig.savefig(plot_dir / f'pnk1_raster_{condition}_{force:g}mN.{ext}',
-                        dpi=200)
-        plt.close(fig)
+    fig.suptitle(f'Spinal dorsal horn output: pNK1 projection-neuron activity at '
+                 f'{force:g} mN\n(each row = one of 10 pNK1 cells; | = a spike)',
+                 fontsize=12)
+    for ext in ('png', 'svg'):
+        fig.savefig(plot_dir / f'pnk1_raster_{force:g}mN.{ext}', dpi=200)
+    plt.close(fig)
 
 
 # ---------------------------------------------------------------------------

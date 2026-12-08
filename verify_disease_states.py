@@ -114,8 +114,8 @@ def main():
           ', '.join(sorted(base_pkcg)))
 
     for cond in ds.DRUG_CONDITION_KEYS:
-        _, _, target, dose = cond.split('_')
-        gain = 1.0 - int(dose) / 100.0
+        _, _, target, inhibition = cond.split('_')
+        gain = 1.0 - int(inhibition) / 100.0
         np_ = copy.deepcopy(BASE)
         tag = ds.apply_condition(np_, cond)
         w_dor = pop_outputs(np_, 'DOR')

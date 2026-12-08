@@ -26,9 +26,9 @@ state.  The identity perturbation (``baseline``) leaves the network healthy.
 Drug-candidate conditions (branch ``ipv-ablation-drug-candidates``) compose
 on top of ``ipv_ablation``: an *idealized drug* scales every output synapse
 of the eDOR group (``'DOR'``) and/or the ePKC\u03b3 group (``'PKC'``) by
-(1 - dose), mimicking the inhibitory tone the ablated PV neurons used to
-provide onto those groups.  Each drug is tested alone at 25/50/75% doses,
-and both together at the same doses (synergy test); see ``DRUG_CONDITIONS``
+(1 - inhibition), mimicking the inhibitory tone the ablated PV neurons used to
+provide onto those groups.  Each drug is tested alone at 25/50/75% inhibition levels,
+and both together at the same inhibition levels (synergy test); see ``DRUG_CONDITIONS``
 below and ``plot_drug_results.py``.
 """
 
@@ -115,14 +115,14 @@ def ipv_ablation(netParams):
 # (connParams 'PV_GABA/GLY->DOR' and 'PV_GABA/GLY->PKC').  The iPV-ablation
 # disease state removes that inhibition; the idealized drugs below mimic the
 # lost PV tone by directly suppressing the target groups: every output
-# synapse from a targeted population has its weight scaled by (1 - dose) --
+# synapse from a targeted population has its weight scaled by (1 - inhibition) --
 # the same weight-manipulation idiom the paper uses for IRB and ablations.
 #
 # Targets (from netParams.connParams preConds.popLabel):
 #   'DOR' -> 4 output connParams (DOR_AMPA/NMDA -> SOM, CR)
 #   'PKC' -> 5 output connParams (PKC_AMPA/NMDA -> SOM, CR; PKC_AMPA -> TrC)
 
-# Each drug condition: (target, dose %).  Conditions layer on iPV ablation,
+# Each drug condition: (target, inhibition %).  Conditions layer on iPV ablation,
 # testing the drug as a candidate rescue for the ablation phenotype.
 DRUG_CONDITIONS = {
     'pvabl_drug_edor_25': ('edor', 25),
@@ -141,16 +141,16 @@ DRUG_DISPLAY_NAMES = {'edor': 'eDOR drug', 'pkcg': 'ePKC\u03b3 drug',
                       'both': 'both drugs'}
 
 
-def drug_inhibition(netParams, pop_label, dose_pct):
+def drug_inhibition(netParams, pop_label, inhibition_pct):
     """Idealized drug against one population: scale all of its output synapses.
 
     Multiplies the ``weight`` of every connParams whose ``preConds.popLabel``
-    equals ``pop_label`` by (1 - dose_pct/100).  Returns the number of output
+    equals ``pop_label`` by (1 - inhibition_pct/100).  Returns the number of output
     synapses scaled.
     """
-    if not 0 <= dose_pct < 100:
-        raise ValueError(f'dose_pct must be in [0, 100), got {dose_pct}')
-    gain = 1.0 - dose_pct / 100.0
+    if not 0 <= inhibition_pct < 100:
+        raise ValueError(f'inhibition_pct must be in [0, 100), got {inhibition_pct}')
+    gain = 1.0 - inhibition_pct / 100.0
     scaled = 0
     for name, conn in netParams['connParams'].items():
         pre = conn.get('preConds') if isinstance(conn, dict) else None
@@ -162,21 +162,21 @@ def drug_inhibition(netParams, pop_label, dose_pct):
     return scaled
 
 
-def drug_edor(netParams, dose_pct):
-    """eDOR-selective drug: all DOR output weights multiplied by (1 - dose)."""
-    return drug_inhibition(netParams, 'DOR', dose_pct)
+def drug_edor(netParams, inhibition_pct):
+    """eDOR-selective drug: all DOR output weights multiplied by (1 - inhibition)."""
+    return drug_inhibition(netParams, 'DOR', inhibition_pct)
 
 
-def drug_pkcg(netParams, dose_pct):
-    """ePKC\u03b3-selective drug: all PKC output weights multiplied by (1 - dose)."""
-    return drug_inhibition(netParams, 'PKC', dose_pct)
+def drug_pkcg(netParams, inhibition_pct):
+    """ePKC\u03b3-selective drug: all PKC output weights multiplied by (1 - inhibition)."""
+    return drug_inhibition(netParams, 'PKC', inhibition_pct)
 
 
-def _make_drug_condition(target, dose_pct):
+def _make_drug_condition(target, inhibition_pct):
     """Build a composable condition: iPV ablation, then drug(s) on target(s)."""
     def apply(netParams):
         ipv_ablation(netParams)
-        return '+'.join(str(drug_inhibition(netParams, pop, dose_pct))
+        return '+'.join(str(drug_inhibition(netParams, pop, inhibition_pct))
                         for pop in DRUG_TARGET_POPS[target])
     return apply
 
@@ -241,37 +241,37 @@ CONDITION_COLORS = {
 }
 
 # --- Drug-candidate conditions ---------------------------------------------
-# Sweep order: drug_edor dose sweep, then drug_pkcg dose sweep, then the
-# both-drug synergy conditions at matched doses.
+# Sweep order: drug_edor inhibition sweep, then drug_pkcg inhibition sweep, then the
+# both-drug synergy conditions at matched inhibition levels.
 DRUG_CONDITION_KEYS = tuple(DRUG_CONDITIONS)
 
 CONDITION_FUNCTIONS.update({
-    cond: _make_drug_condition(target, dose)
-    for cond, (target, dose) in DRUG_CONDITIONS.items()
+    cond: _make_drug_condition(target, inhibition)
+    for cond, (target, inhibition) in DRUG_CONDITIONS.items()
 })
 
 CONDITION_LABELS.update({
-    cond: f'iPV abl + {DRUG_DISPLAY_NAMES[target]} ({dose}% dose)'
-    for cond, (target, dose) in DRUG_CONDITIONS.items()
+    cond: f'iPV abl + {DRUG_DISPLAY_NAMES[target]} ({inhibition}% inhibition)'
+    for cond, (target, inhibition) in DRUG_CONDITIONS.items()
 })
 
-# Each drug family keeps one inferno hue (base = full color at the 75% dose);
-# lower doses blend toward white, so darker = stronger dose within a family.
+# Each drug family keeps one inferno hue (base = full color at the 75% inhibition);
+# lower inhibition levels blend toward white, so darker = stronger inhibition within a family.
 # The bases match the rescue plot's drug colors (same ramp, severity order).
 DRUG_FAMILY_BASE = {
     'edor': INFERNO_RAMP[3],   # orange - strongest single-target effect
     'pkcg': INFERNO_RAMP[2],   # red
     'both': INFERNO_RAMP[1],   # purple - strongest combined rescue
 }
-DRUG_DOSE_COLORS = {
+DRUG_INHIBITION_COLORS = {
     drug: {25: _blend_toward_white(base, 0.65),
            50: _blend_toward_white(base, 0.35),
            75: base}
     for drug, base in DRUG_FAMILY_BASE.items()
 }
 CONDITION_COLORS.update({
-    cond: DRUG_DOSE_COLORS[target][dose]
-    for cond, (target, dose) in DRUG_CONDITIONS.items()
+    cond: DRUG_INHIBITION_COLORS[target][inhibition]
+    for cond, (target, inhibition) in DRUG_CONDITIONS.items()
 })
 
 # One-line description of each perturbation (written to metadata.json).
@@ -283,8 +283,8 @@ CONDITION_PERTURBATIONS = {
 }
 CONDITION_PERTURBATIONS.update({
     cond: (f"iPV ablation + {'+'.join(DRUG_TARGET_POPS[target])} outputs "
-           f'x{1 - dose / 100:g} ({dose}% dose)')
-    for cond, (target, dose) in DRUG_CONDITIONS.items()
+           f'x{1 - inhibition / 100:g} ({inhibition}% inhibition)')
+    for cond, (target, inhibition) in DRUG_CONDITIONS.items()
 })
 
 

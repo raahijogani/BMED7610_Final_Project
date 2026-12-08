@@ -212,6 +212,7 @@ apart from the results:
 | file | description |
 |------|-------------|
 | `condition_force_response.png/.svg` | **Main plot** — mean pNK1 firing rate vs. mechanical force, one curve per state (full range + low‑force "allodynia" zoom), error bars = SD across trials. |
+| `disease_state_bars.png/.svg` | **Bar‑chart view** — one bar per state at the two representative forces (20 mN allodynia zone, 200 mN hyperalgesia zone): bar = mean across trials, dots = individual trial rates, label = mean ± SD. Produced by `plot_disease_bars.py`. |
 | `pnk1_raster_20mN.png/.svg` | **Output‑activity plot** — pNK1 spike rasters at the allodynia force (20 mN), one panel per state. |
 | `pnk1_raster_200mN.png/.svg` | pNK1 spike rasters at the noxious force (200 mN). |
 
@@ -246,6 +247,7 @@ Results (trial JSONs, tables, metadata) stay in the sweep directory itself
 | `disease_states.py` | the four perturbations + the nine drug conditions + condition registry |
 | `condition_sweep.py` | the driver: runs all (condition, force, trial) and produces tables + plots |
 | `plot_drug_results.py` | rescue + dose-response (synergy) plots for the drug sweep |
+| `plot_disease_bars.py` | bar-chart view of the disease sweep (per-trial dots, mean ± SD) |
 | `verify_disease_states.py` | fast static check of the perturbations and drug conditions (no sim) |
 | `force_sweep.py` | reference force‑sweep driver (source of the seeded‑input + plot helpers) |
 | `netParams_mechanical.py`, `cfg_mechanical.py`, `cells.py`, `genrn.py`, `spkt_gen.py` | the healthy network (copied from the reference) |

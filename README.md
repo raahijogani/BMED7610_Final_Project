@@ -112,7 +112,12 @@ force — default 20, 100, 200 mN; dose 0 = iPV ablation, no drug);
 `drug_synergy.png` (all three mechanisms' dose curves together at 20 and
 200 mN — does *both* drugs sit below either alone?  Horizontal reference
 lines mark the no-drug iPV-ablation rate and the healthy-baseline rate, so
-the remaining gap to healthy is visible).  The summary table
+the remaining gap to healthy is visible).
+`rescue_bars_edor.png`, `rescue_bars_pkcg.png`, `rescue_bars_both.png`
+(one bar-chart figure per drug, from `plot_rescue_bars.py`: 20 mN + 200 mN
+panels; bars = Healthy, Untreated iPV ablation, then that drug at 25/50/75 %
+dose — dots = individual trials, label = mean ± SD, so each drug's
+dose-escalation rescue is visible at a glance).  The summary table
 `drug_synergy_summary.csv` (rescue in Hz/% and an additivity verdict —
 superadditive / additive / subadditive — at each matched dose) and the usual
 per-trial JSONs stay in `data/drug_sweep/`.  All plots use direct end-of-line
@@ -248,6 +253,7 @@ Results (trial JSONs, tables, metadata) stay in the sweep directory itself
 | `condition_sweep.py` | the driver: runs all (condition, force, trial) and produces tables + plots |
 | `plot_drug_results.py` | rescue + dose-response (synergy) plots for the drug sweep |
 | `plot_disease_bars.py` | bar-chart view of the disease sweep (per-trial dots, mean ± SD) |
+| `plot_rescue_bars.py` | per-drug rescue bar charts (Healthy / Untreated iPV / 25-50-75 % dose) |
 | `verify_disease_states.py` | fast static check of the perturbations and drug conditions (no sim) |
 | `force_sweep.py` | reference force‑sweep driver (source of the seeded‑input + plot helpers) |
 | `netParams_mechanical.py`, `cfg_mechanical.py`, `cells.py`, `genrn.py`, `spkt_gen.py` | the healthy network (copied from the reference) |

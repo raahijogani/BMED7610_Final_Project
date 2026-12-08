@@ -79,15 +79,15 @@ In the healthy circuit, PV interneurons inhibit the eDOR and ePKCγ groups
 (`PV_GABA/GLY→DOR`, `PV_GABA/GLY→PKC`). The `ipv_ablation` state removes that
 inhibition. The drug conditions test **idealized drugs** that mimic the lost
 PV tone: every output synapse of a targeted group has its weight scaled by
-(1 − dose), layered on top of iPV ablation (a rescue experiment). Targets from
+(1 − inhibition), layered on top of iPV ablation (a rescue experiment). Targets from
 `connParams.preConds.popLabel`: eDOR = 4 output synapses (→SOM, CR), ePKCγ =
 5 output synapses (→SOM, CR, TrC).
 
 | condition                    | model perturbation                                       |
 |------------------------------|-----------------------------------------------------------|
-| `pvabl_drug_edor_{25,50,75}` | iPV ablation + all **4 DOR outputs** × (1 − dose)         |
-| `pvabl_drug_pkcg_{25,50,75}` | iPV ablation + all **5 PKC outputs** × (1 − dose)         |
-| `pvabl_drug_both_{25,50,75}` | iPV ablation + **both** groups × (1 − dose) — synergy test |
+| `pvabl_drug_edor_{25,50,75}` | iPV ablation + all **4 DOR outputs** × (1 − inhibition)         |
+| `pvabl_drug_pkcg_{25,50,75}` | iPV ablation + all **5 PKC outputs** × (1 − inhibition)         |
+| `pvabl_drug_both_{25,50,75}` | iPV ablation + **both** groups × (1 − inhibition) — synergy test |
 
 ```bash
 # 198 trials (11 conditions; the 36 baseline/iPV-ablation trials are reused
@@ -99,27 +99,27 @@ PV tone: every output synapse of a targeted group has its weight scaled by
         pvabl_drug_both_25 pvabl_drug_both_50 pvabl_drug_both_75 \
     --reuse-from data/condition_sweep --output data/drug_sweep
 
-# Rescue + dose-response (synergy) plots and summary CSV:
+# Rescue + inhibition-response (synergy) plots and summary CSV:
 .venv/bin/python plot_drug_results.py
 ```
 
 Plots are written to `data/plots/drug_sweep/` (kept apart from the results):
 `drug_rescue_force_response.png/.svg` (force → pNK1 for baseline, iPV
-ablation, and the three 50 %‑dose drugs — does each drug rescue the allodynic
-state?); `drug_dose_edor.png`, `drug_dose_pkcg.png`, `drug_dose_both.png`
-(one plot per drug mechanism: pNK1 vs dose, one line per representative
-force — default 20, 100, 200 mN; dose 0 = iPV ablation, no drug);
-`drug_synergy.png` (all three mechanisms' dose curves together at 20 and
+ablation, and the three 50 %‑inhibition drugs — does each drug rescue the allodynic
+state?); `drug_inhibition_edor.png`, `drug_inhibition_pkcg.png`, `drug_inhibition_both.png`
+(one plot per drug mechanism: pNK1 vs inhibition, one line per representative
+force — default 20, 100, 200 mN; inhibition 0 = iPV ablation, no drug);
+`drug_synergy.png` (all three mechanisms' inhibition curves together at 20 and
 200 mN — does *both* drugs sit below either alone?  Horizontal reference
 lines mark the no-drug iPV-ablation rate and the healthy-baseline rate, so
 the remaining gap to healthy is visible).
 `rescue_bars_edor.png`, `rescue_bars_pkcg.png`, `rescue_bars_both.png`
 (one bar-chart figure per drug, from `plot_rescue_bars.py`: 20 mN + 200 mN
 panels; bars = Healthy, Untreated iPV ablation, then that drug at 25/50/75 %
-dose — dots = individual trials, label = mean ± SD, so each drug's
-dose-escalation rescue is visible at a glance).  The summary table
+inhibition — dots = individual trials, label = mean ± SD, so each drug's
+inhibition-escalation rescue is visible at a glance).  The summary table
 `drug_synergy_summary.csv` (rescue in Hz/% and an additivity verdict —
-superadditive / additive / subadditive — at each matched dose) and the usual
+superadditive / additive / subadditive — at each matched inhibition) and the usual
 per-trial JSONs stay in `data/drug_sweep/`.  All plots use direct end-of-line
 labels instead of legends.
 
@@ -141,7 +141,7 @@ Findings:
 - **Single-target drugs rescue only partially.** Alone, the eDOR drug is weak
   (≤ 13 % of the ablation excess removed) and the ePKCγ drug is moderate
   (≤ 28 %) — each pathway *on its own* barely touches the allodynia.
-- **Both together is strongly SUPERadditive at every force.** At 75 % dose
+- **Both together is strongly SUPERadditive at every force.** At 75 % inhibition
   the pair removes 81 % of the excess at 20 mN (54.8 → 10.1 Hz, approaching
   the healthy 0.46 Hz) and 45 % at 200 mN, versus 21 % / 14 % for the sum of
   the single drugs. The additivity verdict is superadditive for both@50 % and
@@ -251,9 +251,9 @@ Results (trial JSONs, tables, metadata) stay in the sweep directory itself
 |------|------|
 | `disease_states.py` | the four perturbations + the nine drug conditions + condition registry |
 | `condition_sweep.py` | the driver: runs all (condition, force, trial) and produces tables + plots |
-| `plot_drug_results.py` | rescue + dose-response (synergy) plots for the drug sweep |
+| `plot_drug_results.py` | rescue + inhibition-response (synergy) plots for the drug sweep |
 | `plot_disease_bars.py` | bar-chart view of the disease sweep (per-trial dots, mean ± SD) |
-| `plot_rescue_bars.py` | per-drug rescue bar charts (Healthy / Untreated iPV / 25-50-75 % dose) |
+| `plot_rescue_bars.py` | per-drug rescue bar charts (Healthy / Untreated iPV / 25-50-75 % inhibition) |
 | `verify_disease_states.py` | fast static check of the perturbations and drug conditions (no sim) |
 | `force_sweep.py` | reference force‑sweep driver (source of the seeded‑input + plot helpers) |
 | `netParams_mechanical.py`, `cfg_mechanical.py`, `cells.py`, `genrn.py`, `spkt_gen.py` | the healthy network (copied from the reference) |

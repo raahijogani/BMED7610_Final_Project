@@ -18,9 +18,10 @@ default) so figures never mix with the trial JSONs:
         baseline + iPV ablation (dashed reference) and the three drugs at that
         level.  Does each drug rescue the allodynic state, how does rescue
         scale with inhibition, and does the combination rescue more?
-    drug_inhibition_{edor,pkcg,both}.png/.svg   one plot per drug mechanism: pNK1
-        rate vs inhibition with one line per representative force (default 20,
-        100, 200 mN).  Inhibition 0 = the iPV-ablation (no-drug) rate.
+    drug_inhibition_response.png/.svg   one plot, one column per drug mechanism
+        (eDOR / ePKC-gamma / both): pNK1 rate vs inhibition with one line per
+        representative force (default 20, 100, 200 mN).  Inhibition 0 = the
+        iPV-ablation (no-drug) rate.
     drug_synergy.png/.svg                 all three mechanisms' inhibition curves
         together at the synergy forces (default 20 and 200 mN): does *both*
         drugs together sit below either drug alone?
@@ -153,42 +154,47 @@ def plot_rescue(table, forces, plots_dir):
     plt.close(fig)
 
 
-def plot_mechanism_inhibition_sweep(table, drug, forces, plots_dir):
-    """Inhibition sweep for ONE drug mechanism: pNK1 rate vs inhibition, one line per force.
+def plot_mechanism_inhibition_sweep(table, forces, plots_dir):
+    """Inhibition dose-response, one column per drug mechanism (eDOR / ePKC-gamma / both).
 
-    Direct end-of-line force labels instead of a legend.  The inhibition-0 point of
-    every line is the iPV-ablation (no-drug) rate at that force.
+    Each column plots pNK1 rate vs inhibition for one drug, with one line per
+    representative force (direct end-of-line force labels, no legend).  The
+    inhibition-0 point of every line is the iPV-ablation (no-drug) rate at that
+    force, so a line dipping below its left endpoint shows rescue.
     """
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
 
     xs = [0, *INHIBITIONS]
-    fig, ax = plt.subplots(figsize=(6.8, 4.8), layout='constrained')
-    entries = []
-    for force in forces:
-        mean0, sd0 = table[('ipv_ablation', force)]
-        ys, sds = [mean0], [sd0]
-        for inhibition in INHIBITIONS:
-            mean, sd = table[(f'pvabl_drug_{drug}_{inhibition}', force)]
-            ys.append(mean)
-            sds.append(sd)
-        color = MECH_FORCE_COLORS.get(force, '#888888')
-        ax.errorbar(xs, ys, yerr=sds, fmt='o-', color=color, linewidth=2,
-                    markersize=5, capsize=3, zorder=3)
-        entries.append((f'{force:g} mN', xs[-1], ys[-1], color))
-    _label_line_ends(ax, entries, pad_units=16)
-    ax.set(xlabel='Inhibition: fraction of group output removed (%)',
-           ylabel='Mean pNK1 firing rate (Hz)', xticks=xs, ylim=(0, None))
+    n = len(DRUGS)
+    fig, axes = plt.subplots(1, n, figsize=(6.2 * n, 4.8), layout='constrained')
+    for ax, drug in zip(axes, DRUGS):
+        entries = []
+        for force in forces:
+            mean0, sd0 = table[('ipv_ablation', force)]
+            ys, sds = [mean0], [sd0]
+            for inhibition in INHIBITIONS:
+                mean, sd = table[(f'pvabl_drug_{drug}_{inhibition}', force)]
+                ys.append(mean)
+                sds.append(sd)
+            color = MECH_FORCE_COLORS.get(force, '#888888')
+            ax.errorbar(xs, ys, yerr=sds, fmt='o-', color=color, linewidth=2,
+                        markersize=5, capsize=3, zorder=3)
+            entries.append((f'{force:g} mN', xs[-1], ys[-1], color))
+        _label_line_ends(ax, entries, pad_units=16)
+        ax.set(xlabel='Inhibition: fraction of group output removed (%)',
+               ylabel='Mean pNK1 firing rate (Hz)', xticks=xs, ylim=(0, None))
+        ax.spines[['top', 'right']].set_visible(False)
+        ax.grid(axis='y', alpha=0.2)
+        ax.set_title(ds.DRUG_DISPLAY_NAMES[drug], fontsize=12)
     force_list = ', '.join(f'{f:g} mN' for f in forces)
-    ax.set_title(f'{ds.DRUG_DISPLAY_NAMES[drug]} inhibition sweep \u2014 one line per force '
-                 f'({force_list})\n'
-                 'inhibition 0 = iPV ablation (no drug); inhibition % = output weight '
-                 '\u00d7(1 \u2212 inhibition/100)', fontsize=9)
-    ax.spines[['top', 'right']].set_visible(False)
-    ax.grid(axis='y', alpha=0.2)
+    fig.suptitle('Inhibition dose-response by drug mechanism (each column = one drug)\n'
+                 f'one line per force ({force_list}); inhibition 0 = iPV ablation '
+                 '(no drug), so a curve dipping below its left endpoint = rescue',
+                 fontsize=11)
     for ext in ('png', 'svg'):
-        fig.savefig(plots_dir / f'drug_inhibition_{drug}.{ext}', dpi=200)
+        fig.savefig(plots_dir / f'drug_inhibition_response.{ext}', dpi=200)
     plt.close(fig)
 
 
@@ -330,15 +336,13 @@ def main():
     plots_dir = output.parent / 'plots' / output.name
     plots_dir.mkdir(parents=True, exist_ok=True)
     plot_rescue(table, forces, plots_dir)
-    for drug in DRUGS:
-        plot_mechanism_inhibition_sweep(table, drug,
-                                  tuple(sorted(set(args.inhibition_plot_forces))), plots_dir)
+    plot_mechanism_inhibition_sweep(table,
+                              tuple(sorted(set(args.inhibition_plot_forces))), plots_dir)
     plot_synergy(table, tuple(sorted(set(args.synergy_forces))), plots_dir)
     rows = write_synergy_summary(table, forces, output)
     print_summary(rows, tuple(sorted(set(args.synergy_forces))))
     print(f'\nPlots: {plots_dir}/drug_rescue_force_response.png, '
-          + ', '.join(f'{plots_dir}/drug_inhibition_{d}.png' for d in DRUGS)
-          + f', {plots_dir}/drug_synergy.png')
+          f'{plots_dir}/drug_inhibition_response.png, {plots_dir}/drug_synergy.png')
     print(f'Table: {output}/drug_synergy_summary.csv')
 
 

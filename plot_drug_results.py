@@ -1,4 +1,4 @@
-"""Rescue + dose-response plots for the idealized drug candidates.
+"""Rescue + inhibition-response plots for the idealized drug candidates.
 
 Run after the drug sweep (``condition_sweep.py --output data/drug_sweep``):
 
@@ -7,27 +7,27 @@ Run after the drug sweep (``condition_sweep.py --output data/drug_sweep``):
 Each drug condition layers an idealized output-gain drug on top of iPV
 ablation (see ``disease_states.DRUG_CONDITIONS``): the *eDOR drug* scales all
 four eDOR output synapses, the *ePKC-gamma drug* scales all five ePKC-gamma
-output synapses, and *both drugs* scales each at the same dose (synergy
-test).  Dose % = fraction of group output removed (dose 50 => weights x0.5).
+output synapses, and *both drugs* scales each at the same inhibition (synergy
+test).  Inhibition % = fraction of group output removed (inhibition 50 => weights x0.5).
 
 Plots are written to ``data/plots/<sweep>/`` (``data/plots/drug_sweep/`` by
 default) so figures never mix with the trial JSONs:
 
     drug_rescue_force_response.png/.svg   force -> pNK1 rate for baseline,
-        iPV ablation (dashed reference), and the three 50%-dose drug
+        iPV ablation (dashed reference), and the three 50%-inhibition drug
         conditions: does each drug rescue the allodynic state, and does the
         combination rescue more?
-    drug_dose_{edor,pkcg,both}.png/.svg   one plot per drug mechanism: pNK1
-        rate vs dose with one line per representative force (default 20,
-        100, 200 mN).  Dose 0 = the iPV-ablation (no-drug) rate.
-    drug_synergy.png/.svg                 all three mechanisms' dose curves
+    drug_inhibition_{edor,pkcg,both}.png/.svg   one plot per drug mechanism: pNK1
+        rate vs inhibition with one line per representative force (default 20,
+        100, 200 mN).  Inhibition 0 = the iPV-ablation (no-drug) rate.
+    drug_synergy.png/.svg                 all three mechanisms' inhibition curves
         together at the synergy forces (default 20 and 200 mN): does *both*
         drugs together sit below either drug alone?
 
 The summary table goes into the sweep directory next to the trial JSONs:
 
     drug_synergy_summary.csv              per-force mean rates, rescue in Hz
-        and percent, and the additivity verdict at matched doses
+        and percent, and the additivity verdict at matched inhibition levels
         (superadditive / additive / subadditive).
 
 All plots use direct end-of-line labels instead of legends.
@@ -43,7 +43,7 @@ import disease_states as ds
 from condition_sweep import DEFAULT_FORCES_MN, duration_ms_from_file, validate_trial
 from force_sweep import ROOT
 
-DOSES = (25, 50, 75)          # drug doses actually simulated
+INHIBITIONS = (25, 50, 75)          # drug inhibition levels actually simulated
 DRUGS = ('edor', 'pkcg', 'both')
 RESCUE_CONDITIONS = ('baseline', 'ipv_ablation',
                      'pvabl_drug_edor_50', 'pvabl_drug_pkcg_50',
@@ -70,7 +70,7 @@ RESCUE_LABELS = {
     'pvabl_drug_both_50': 'both drugs 50%',
 }
 
-# Force-line colors for the per-mechanism dose-sweep plots: inferno samples,
+# Force-line colors for the per-mechanism inhibition-sweep plots: inferno samples,
 # dark purple (innocuous) -> orange (noxious), so color = mechanical
 # intensity.  Forces outside this map fall back to gray.
 MECH_FORCE_COLORS = {20: ds.INFERNO_RAMP[1], 100: ds.INFERNO_RAMP[2],
@@ -104,7 +104,7 @@ def load_table(output, conditions, forces, trials):
 
 
 def plot_rescue(table, forces, plots_dir):
-    """Force-response: baseline vs iPV ablation vs the three 50%-dose drugs.
+    """Force-response: baseline vs iPV ablation vs the three 50%-inhibition drugs.
 
     Direct end-of-line labels (severity-ordered inferno colors) instead of a
     legend.
@@ -133,7 +133,7 @@ def plot_rescue(table, forces, plots_dir):
            ylim=(0, None), xticks=xs)
     ax.spines[['top', 'right']].set_visible(False)
     ax.grid(axis='y', alpha=0.2)
-    ax.set_title('Idealized drug rescue of iPV-ablation allodynia (50% dose)\n'
+    ax.set_title('Idealized drug rescue of iPV-ablation allodynia (50% inhibition)\n'
                  'eDOR drug: DOR outputs x0.5 | ePKC\u03b3 drug: PKC outputs x0.5 | '
                  'both: x0.5 each')
     for ext in ('png', 'svg'):
@@ -141,24 +141,24 @@ def plot_rescue(table, forces, plots_dir):
     plt.close(fig)
 
 
-def plot_mechanism_dose_sweep(table, drug, forces, plots_dir):
-    """Dose sweep for ONE drug mechanism: pNK1 rate vs dose, one line per force.
+def plot_mechanism_inhibition_sweep(table, drug, forces, plots_dir):
+    """Inhibition sweep for ONE drug mechanism: pNK1 rate vs inhibition, one line per force.
 
-    Direct end-of-line force labels instead of a legend.  The dose-0 point of
+    Direct end-of-line force labels instead of a legend.  The inhibition-0 point of
     every line is the iPV-ablation (no-drug) rate at that force.
     """
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
 
-    xs = [0, *DOSES]
+    xs = [0, *INHIBITIONS]
     fig, ax = plt.subplots(figsize=(6.8, 4.8), layout='constrained')
     entries = []
     for force in forces:
         mean0, sd0 = table[('ipv_ablation', force)]
         ys, sds = [mean0], [sd0]
-        for dose in DOSES:
-            mean, sd = table[(f'pvabl_drug_{drug}_{dose}', force)]
+        for inhibition in INHIBITIONS:
+            mean, sd = table[(f'pvabl_drug_{drug}_{inhibition}', force)]
             ys.append(mean)
             sds.append(sd)
         color = MECH_FORCE_COLORS.get(force, '#888888')
@@ -166,25 +166,25 @@ def plot_mechanism_dose_sweep(table, drug, forces, plots_dir):
                     markersize=5, capsize=3, zorder=3)
         entries.append((f'{force:g} mN', xs[-1], ys[-1], color))
     _label_line_ends(ax, entries, pad_units=16)
-    ax.set(xlabel='Dose: fraction of group output removed (%)',
+    ax.set(xlabel='Inhibition: fraction of group output removed (%)',
            ylabel='Mean pNK1 firing rate (Hz)', xticks=xs, ylim=(0, None))
     force_list = ', '.join(f'{f:g} mN' for f in forces)
-    ax.set_title(f'{ds.DRUG_DISPLAY_NAMES[drug]} dose sweep \u2014 one line per force '
+    ax.set_title(f'{ds.DRUG_DISPLAY_NAMES[drug]} inhibition sweep \u2014 one line per force '
                  f'({force_list})\n'
-                 'dose 0 = iPV ablation (no drug); dose % = output weight '
-                 '\u00d7(1 \u2212 dose/100)', fontsize=9)
+                 'inhibition 0 = iPV ablation (no drug); inhibition % = output weight '
+                 '\u00d7(1 \u2212 inhibition/100)', fontsize=9)
     ax.spines[['top', 'right']].set_visible(False)
     ax.grid(axis='y', alpha=0.2)
     for ext in ('png', 'svg'):
-        fig.savefig(plots_dir / f'drug_dose_{drug}.{ext}', dpi=200)
+        fig.savefig(plots_dir / f'drug_inhibition_{drug}.{ext}', dpi=200)
     plt.close(fig)
 
 
 def plot_synergy(table, forces, plots_dir):
-    """Synergy plot: all three mechanisms' dose curves together (2 panels).
+    """Synergy plot: all three mechanisms' inhibition curves together (2 panels).
 
     Direct end-of-line drug labels instead of a legend; each curve is
-    anchored at the no-drug iPV-ablation rate (dose 0).  Two horizontal
+    anchored at the no-drug iPV-ablation rate (inhibition 0).  Two horizontal
     reference lines are drawn: the no-drug iPV-ablation rate (yellow, top)
     and the healthy baseline rate (dark, bottom) — the gap between a drug
     curve and the healthy line is how far the rescue falls short.
@@ -213,9 +213,9 @@ def plot_synergy(table, forces, plots_dir):
                     color=RESCUE_COLORS['baseline'])
         entries = []
         for drug in DRUGS:
-            xs, ys, sds = [0, *DOSES], [abl], [0.0]
-            for dose in DOSES:
-                mean, sd = table[(f'pvabl_drug_{drug}_{dose}', force)]
+            xs, ys, sds = [0, *INHIBITIONS], [abl], [0.0]
+            for inhibition in INHIBITIONS:
+                mean, sd = table[(f'pvabl_drug_{drug}_{inhibition}', force)]
                 ys.append(mean)
                 sds.append(sd)
             color = ds.DRUG_FAMILY_BASE[drug]
@@ -223,12 +223,12 @@ def plot_synergy(table, forces, plots_dir):
                         markersize=5, capsize=3, zorder=3)
             entries.append((ds.DRUG_DISPLAY_NAMES[drug], xs[-1], ys[-1], color))
         _label_line_ends(ax, entries, pad_units=16)
-        ax.set(xlabel='Dose: fraction of group output removed (%)',
-               ylabel='Mean pNK1 firing rate (Hz)', xticks=[0, *DOSES], ylim=(0, None))
+        ax.set(xlabel='Inhibition: fraction of group output removed (%)',
+               ylabel='Mean pNK1 firing rate (Hz)', xticks=[0, *INHIBITIONS], ylim=(0, None))
         ax.set_title(f'{force:g} mN', fontsize=10)
         ax.spines[['top', 'right']].set_visible(False)
         ax.grid(axis='y', alpha=0.2)
-    fig.suptitle('Synergy test: pNK1 output vs drug dose (each curve layered on '
+    fig.suptitle('Synergy test: pNK1 output vs drug inhibition (each curve layered on '
                  'iPV ablation)\nlower = stronger rescue; dotted references = '
                  'no-drug iPV-ablation rate (top) vs healthy baseline (bottom)',
                  fontsize=11)
@@ -253,18 +253,18 @@ def write_synergy_summary(table, forces, output):
         abl, _ = table[('ipv_ablation', force)]
         row = {'force_mN': force, 'pvabl_rate_hz': abl}
         for drug in DRUGS:
-            for dose in DOSES:
-                mean, _ = table[(f'pvabl_drug_{drug}_{dose}', force)]
+            for inhibition in INHIBITIONS:
+                mean, _ = table[(f'pvabl_drug_{drug}_{inhibition}', force)]
                 rescue = abl - mean
-                row[f'{drug}{dose}_rate_hz'] = mean
-                row[f'{drug}{dose}_rescue_hz'] = rescue
-                row[f'{drug}{dose}_rescue_pct'] = (100.0 * rescue / abl) if abl else float('nan')
-        for dose in DOSES:
-            d_both = abl - table[(f'pvabl_drug_both_{dose}', force)][0]
-            d_sum = (abl - table[(f'pvabl_drug_edor_{dose}', force)][0]) + \
-                    (abl - table[(f'pvabl_drug_pkcg_{dose}', force)][0])
-            row[f'both{dose}_sum_alone_hz'] = d_sum
-            row[f'both{dose}_additivity'] = _additivity_verdict(d_both, d_sum)
+                row[f'{drug}{inhibition}_rate_hz'] = mean
+                row[f'{drug}{inhibition}_rescue_hz'] = rescue
+                row[f'{drug}{inhibition}_rescue_pct'] = (100.0 * rescue / abl) if abl else float('nan')
+        for inhibition in INHIBITIONS:
+            d_both = abl - table[(f'pvabl_drug_both_{inhibition}', force)][0]
+            d_sum = (abl - table[(f'pvabl_drug_edor_{inhibition}', force)][0]) + \
+                    (abl - table[(f'pvabl_drug_pkcg_{inhibition}', force)][0])
+            row[f'both{inhibition}_sum_alone_hz'] = d_sum
+            row[f'both{inhibition}_additivity'] = _additivity_verdict(d_both, d_sum)
         rows.append(row)
 
     fieldnames = list(rows[0])
@@ -285,15 +285,15 @@ def print_summary(rows, synergy_forces):
         print(f'\n=== Synergy at {force:g} mN (iPV ablation alone: {abl:.1f} Hz) ===')
         for drug in DRUGS:
             parts = []
-            for dose in DOSES:
-                rescue = row[f'{drug}{dose}_rescue_hz']
-                pct = row[f'{drug}{dose}_rescue_pct']
-                parts.append(f'{dose}%: -{rescue:.1f} Hz ({pct:.0f}%)')
+            for inhibition in INHIBITIONS:
+                rescue = row[f'{drug}{inhibition}_rescue_hz']
+                pct = row[f'{drug}{inhibition}_rescue_pct']
+                parts.append(f'{inhibition}%: -{rescue:.1f} Hz ({pct:.0f}%)')
             print(f'  {ds.DRUG_DISPLAY_NAMES[drug]:<14} ' + ' | '.join(parts))
-        for dose in DOSES:
-            print(f'  both@{dose}%: rescue {row[f"both{dose}_rescue_hz"]:.1f} Hz vs '
-                  f'single-drug sum {row[f"both{dose}_sum_alone_hz"]:.1f} Hz -> '
-                  f'{row[f"both{dose}_additivity"]}')
+        for inhibition in INHIBITIONS:
+            print(f'  both@{inhibition}%: rescue {row[f"both{inhibition}_rescue_hz"]:.1f} Hz vs '
+                  f'single-drug sum {row[f"both{inhibition}_sum_alone_hz"]:.1f} Hz -> '
+                  f'{row[f"both{inhibition}_additivity"]}')
 
 
 def main():
@@ -303,9 +303,9 @@ def main():
     parser.add_argument('--trials', type=int, default=3)
     parser.add_argument('--forces', type=int, nargs='+', default=list(DEFAULT_FORCES_MN))
     parser.add_argument('--synergy-forces', type=int, nargs='+', default=[20, 200],
-                        help='Forces drawn as dose-response panels')
-    parser.add_argument('--dose-plot-forces', type=int, nargs='+', default=[20, 100, 200],
-                        help='Force lines drawn in the per-mechanism dose-sweep plots')
+                        help='Forces drawn as inhibition-response panels')
+    parser.add_argument('--inhibition-plot-forces', type=int, nargs='+', default=[20, 100, 200],
+                        help='Force lines drawn in the per-mechanism inhibition-sweep plots')
     args = parser.parse_args()
 
     output = args.output.resolve()
@@ -319,13 +319,13 @@ def main():
     plots_dir.mkdir(parents=True, exist_ok=True)
     plot_rescue(table, forces, plots_dir)
     for drug in DRUGS:
-        plot_mechanism_dose_sweep(table, drug,
-                                  tuple(sorted(set(args.dose_plot_forces))), plots_dir)
+        plot_mechanism_inhibition_sweep(table, drug,
+                                  tuple(sorted(set(args.inhibition_plot_forces))), plots_dir)
     plot_synergy(table, tuple(sorted(set(args.synergy_forces))), plots_dir)
     rows = write_synergy_summary(table, forces, output)
     print_summary(rows, tuple(sorted(set(args.synergy_forces))))
     print(f'\nPlots: {plots_dir}/drug_rescue_force_response.png, '
-          + ', '.join(f'{plots_dir}/drug_dose_{d}.png' for d in DRUGS)
+          + ', '.join(f'{plots_dir}/drug_inhibition_{d}.png' for d in DRUGS)
           + f', {plots_dir}/drug_synergy.png')
     print(f'Table: {output}/drug_synergy_summary.csv')
 

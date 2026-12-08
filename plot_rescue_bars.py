@@ -7,13 +7,13 @@ every panel, left to right:
 
     Healthy (baseline)   - the healthy reference state
     Untreated iPV abl.   - the disease state (no drug)
-    25% / 50% / 75% dose - that drug removing 25/50/75% of its group's
+    25% / 50% / 75% inhibition - that drug removing 25/50/75% of its group's
                             output, layered on top of iPV ablation
 
 Bar height = mean pNK1 firing rate across the 3 paired trials; the dots are
-the individual trial rates; the label above each bar is mean +/- SD.  Dose
-bars use the drug's family colour ramp (light -> dark as dose increases), so
-a descending, darkening staircase reads as "stronger dose -> more rescue".
+the individual trial rates; the label above each bar is mean +/- SD.  Inhibition
+bars use the drug's family colour ramp (light -> dark as inhibition increases), so
+a descending, darkening staircase reads as "stronger inhibition -> more rescue".
 
     .venv/bin/python plot_rescue_bars.py
 """
@@ -36,7 +36,7 @@ DRUG_TITLES = {
     'pkcg': 'ePKC-gamma drug',
     'both': 'both drugs (eDOR + ePKC-gamma)',
 }
-DOSES = (25, 50, 75)
+INHIBITIONS = (25, 50, 75)
 PANEL_NOTE = {20: 'Low-force input - allodynia zone',
               200: 'High-force input - hyperalgesia zone'}
 
@@ -52,8 +52,8 @@ def bar_plan(drug):
         ('baseline', 'Healthy\n(baseline)', HEALTHY_COLOR),
         ('ipv_ablation', 'Untreated\niPV ablation', UNTREATED_COLOR),
     ] + [
-        (f'{prefix}_{dose}', f'{dose}%\ndose', ds.DRUG_DOSE_COLORS[drug][dose])
-        for dose in DOSES
+        (f'{prefix}_{inhibition}', f'{inhibition}%\ninhibition', ds.DRUG_INHIBITION_COLORS[drug][inhibition])
+        for inhibition in INHIBITIONS
     ]
 
 

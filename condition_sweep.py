@@ -380,7 +380,7 @@ def _plot_raster(plot_dir, results, conditions, forces, duration_ms, trials):
     force_order = [f for f in forces if f in per_force]
     n_rows, n_cols = len(row_conditions), len(force_order)
 
-    fig_h = 0.95 * n_rows + 2.6
+    fig_h = 1.25 * n_rows + 2.6
     fig, axes = plt.subplots(n_rows, n_cols, figsize=(9.5 * n_cols, fig_h),
                              squeeze=False)
     for r_i, condition in enumerate(row_conditions):

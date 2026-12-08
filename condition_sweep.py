@@ -33,8 +33,9 @@ Outputs (default data/condition_sweep/):
 Plots go to their own directory - data/plots/<sweep>/ (default
 data/plots/condition_sweep/) - so figures never mix with the trial JSONs:
     condition_force_response.png / .svg           force-response curves (main plot)
-    pnk1_raster_20mN.png / .svg                   pNK1 activity at allodynia force
-    pnk1_raster_200mN.png / .svg                  pNK1 activity at noxious force
+    pnk1_raster.png / .svg                        pNK1 rasters: one column per
+                                                  force (20 mN | 200 mN), one
+                                                  stacked panel per condition
 """
 
 import argparse
@@ -316,11 +317,11 @@ def summarize(output, trials, duration_ms, forces=DEFAULT_FORCES_MN,
         fig.savefig(plots_dir / f'condition_force_response.{ext}', dpi=200)
     plt.close(fig)
 
-    # ---- rasters: pNK1 spike activity at the chosen forces ----------------
-    for force in raster_forces:
-        if force not in forces:
-            continue
-        _plot_raster(plots_dir, results, conditions, force, duration_ms, trials)
+    # ---- raster: pNK1 spike activity, one column per force -----------------
+    raster_forces_present = [f for f in raster_forces if f in forces]
+    if raster_forces_present:
+        _plot_raster(plots_dir, results, conditions, raster_forces_present,
+                     duration_ms, trials)
 
     metadata = {
         'conditions': list(conditions),
@@ -349,52 +350,84 @@ def summarize(output, trials, duration_ms, forces=DEFAULT_FORCES_MN,
     print(f'Main plot: {plots_dir / "condition_force_response.png"}', flush=True)
 
 
-def _plot_raster(plot_dir, results, conditions, force, duration_ms, trials):
+def _plot_raster(plot_dir, results, conditions, forces, duration_ms, trials):
+    """One combined figure: a column per force, one stacked panel per condition.
+
+    Each panel shows the 10 pNK1 projection neurons (gid rows) of the FIRST
+    available trial for that (condition, force), colored by condition.  Column
+    headers name the force; rows are the conditions in registry order.
+    """
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
 
-    # Use the first available trial per condition for a clean raster.
-    per_condition = {}
-    for condition in conditions:
-        matches = [r for r in results if r['condition'] == condition
-                   and r['force_mN'] == force]
-        if not matches:
-            continue
-        first = min(matches, key=lambda r: r['trial'])
-        per_condition[condition] = first
-
-    if not per_condition:
+    # Use the first available trial per (condition, force) for a clean raster.
+    per_force = {}
+    for force in forces:
+        per_condition = {}
+        for condition in conditions:
+            matches = [r for r in results if r['condition'] == condition
+                       and r['force_mN'] == force]
+            if matches:
+                per_condition[condition] = min(matches, key=lambda r: r['trial'])
+        if per_condition:
+            per_force[force] = per_condition
+    if not per_force:
         return
-    n_rows = len(per_condition)
-    fig, axes = plt.subplots(n_rows, 1, figsize=(9, 0.95 * n_rows + 1.6),
-                             layout='constrained', squeeze=False)
-    for ax, condition in zip(axes.flat, per_condition):
-        res = per_condition[condition]
-        gids = [c['gid'] for c in res['cells']]
-        for row, gid in enumerate(gids):
-            times = [s['time_ms'] for s in res['pnk1_spikes'] if s['gid'] == gid]
-            if times:
-                ax.plot(times, [row] * len(times), '|',
-                        color=ds.CONDITION_COLORS[condition], markersize=4,
-                        markeredgewidth=0.8, zorder=3)
-        rate = res['mean_rate_hz']
-        ax.set(yticks=[], xlim=(0, duration_ms), ylim=(-0.6, len(gids) - 0.4))
-        ax.set_yticks(range(len(gids)))
-        ax.set_yticklabels([f'#{g}' for g in gids], fontsize=6)
-        ax.set_title(f'{ds.CONDITION_LABELS[condition]}  -  mean {rate:.2f} Hz '
-                     f'(trial {res["trial"]})', loc='left',
-                     color=ds.CONDITION_COLORS[condition], fontsize=10)
-        ax.spines[['top', 'right']].set_visible(False)
-        ax.grid(axis='x', alpha=0.15)
-    axes.flat[-1].set_xlabel('Time (ms)')
-    for ax in axes.flat:
-        ax.set_ylabel('pNK1\n#gid', fontsize=7)
-    fig.suptitle(f'Spinal dorsal horn output: pNK1 projection-neuron activity at '
-                 f'{force:g} mN\n(each row = one of 10 pNK1 cells; | = a spike)',
-                 fontsize=12)
+
+    row_conditions = [c for c in conditions
+                      if any(c in pf for pf in per_force.values())]
+    force_order = [f for f in forces if f in per_force]
+    n_rows, n_cols = len(row_conditions), len(force_order)
+
+    fig_h = 0.95 * n_rows + 2.6
+    fig, axes = plt.subplots(n_rows, n_cols, figsize=(9.5 * n_cols, fig_h),
+                             squeeze=False)
+    for r_i, condition in enumerate(row_conditions):
+        for c_i, force in enumerate(force_order):
+            ax = axes[r_i][c_i]
+            res = per_force[force].get(condition)
+            if res is None:
+                ax.set_visible(False)
+                continue
+            gids = [cell['gid'] for cell in res['cells']]
+            for y_i, gid in enumerate(gids):
+                times = [s['time_ms'] for s in res['pnk1_spikes'] if s['gid'] == gid]
+                if times:
+                    ax.plot(times, [y_i] * len(times), '|',
+                            color=ds.CONDITION_COLORS[condition], markersize=4,
+                            markeredgewidth=0.8, zorder=3)
+            rate = res['mean_rate_hz']
+            ax.set(yticks=[], xlim=(0, duration_ms), ylim=(-0.6, len(gids) - 0.4))
+            ax.set_yticks(range(len(gids)))
+            ax.set_yticklabels([f'#{g}' for g in gids], fontsize=6)
+            ax.set_title(f'{ds.CONDITION_LABELS[condition]}  -  mean {rate:.2f} Hz '
+                         f'(trial {res["trial"]})', loc='left',
+                         color=ds.CONDITION_COLORS[condition], fontsize=10)
+            ax.spines[['top', 'right']].set_visible(False)
+            ax.grid(axis='x', alpha=0.15)
+            ax.set_ylabel('pNK1\n#gid', fontsize=7)
+
+    for ax in axes[-1]:
+        ax.set_xlabel('Time (ms)')
+
+    # Reserve explicit top margin for the suptitle + per-column force headers.
+    fig.subplots_adjust(left=0.06, right=0.985,
+                        top=max(0.5, 1 - 1.0 / fig_h),
+                        bottom=min(0.9, 0.9 / fig_h),
+                        hspace=0.55, wspace=0.08)
+    fig.canvas.draw()
+    header_y = 1 - 0.55 / fig_h
+    for c_i, force in enumerate(force_order):
+        pos = axes[0][c_i].get_position()
+        fig.text(pos.x0 + pos.width / 2, header_y, f'{force:g} mN',
+                 ha='center', va='center', fontsize=13, fontweight='bold')
+    fig.text(0.5, 0.997,
+             'Spinal dorsal horn output: pNK1 projection-neuron activity\n'
+             '(columns = mechanical force; rows = condition; | = a spike)',
+             ha='center', va='top', fontsize=12)
     for ext in ('png', 'svg'):
-        fig.savefig(plot_dir / f'pnk1_raster_{force:g}mN.{ext}', dpi=200)
+        fig.savefig(plot_dir / f'pnk1_raster.{ext}', dpi=200)
     plt.close(fig)
 
 

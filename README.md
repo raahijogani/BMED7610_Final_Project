@@ -218,8 +218,7 @@ apart from the results:
 |------|-------------|
 | `condition_force_response.png/.svg` | **Main plot** — mean pNK1 firing rate vs. mechanical force, one curve per state (full range + low‑force "allodynia" zoom), error bars = SD across trials. |
 | `disease_state_bars.png/.svg` | **Bar‑chart view** — one bar per state at the two representative forces (20 mN allodynia zone, 200 mN hyperalgesia zone): bar = mean across trials, dots = individual trial rates, label = mean ± SD. Produced by `plot_disease_bars.py`. |
-| `pnk1_raster_20mN.png/.svg` | **Output‑activity plot** — pNK1 spike rasters at the allodynia force (20 mN), one panel per state. |
-| `pnk1_raster_200mN.png/.svg` | pNK1 spike rasters at the noxious force (200 mN). |
+| `pnk1_raster.png/.svg` | **Output‑activity plot** — pNK1 spike rasters, one column per force (20 mN allodynia \| 200 mN noxious), one stacked panel per state. |
 
 Results (trial JSONs, tables, metadata) stay in the sweep directory itself
 (`data/condition_sweep/` by default):
